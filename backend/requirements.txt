@@ -1,0 +1,24 @@
+# Web Framework
+fastapi[all]==0.115.6
+uvicorn[standard]==0.32.0
+
+# Database ve ORM
+sqlalchemy==2.0.38
+asyncpg==0.31.2  # PostgreSQL driver
+psycopg2-binary==2.9.10  # Alternatif driver
+alembic==1.14.1  # DB Migrations için
+
+# Auth
+python-jose[cryptography]==3.3.0  # JWT token işlemleri
+passlib[bcrypt]==1.7.4  # Şifre hash'leme
+bcrypt==4.2.1
+
+# Environment Variables
+python-dotenv==1.0.1
+
+# AI Entegrasyonu için HTTP İstemcisi
+httpx==0.28.1
+
+# Diğer
+pydantic==2.10.6
+pydantic-settings==2.8.0

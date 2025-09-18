@@ -1,0 +1,6 @@
+# Transformers, vLLM veya Text Generation Interface kütüphaneleri
+torch==2.5.1 --index-url https://download.pytorch.org/whl/cu118  # CUDA 11.8 için
+transformers==4.45.2
+accelerate==1.3.1
+vllm==0.7.3  # veya TGI (Text Generation Interface)
+sentencepiece==0.2.0

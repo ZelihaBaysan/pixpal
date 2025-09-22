@@ -1,18 +1,30 @@
-# --- PyTorch GPU (RTX 3050 Ti, CUDA 11.8) ---
-torch==2.2.0+cu118
-torchvision==0.18.1+cu118
-torchaudio==2.2.0+cu118
+# --- PyTorch (Auto-detect CUDA) ---
+torch>=2.0.0
+torchvision>=0.15.0
+torchaudio>=2.0.0
 
-# --- Transformers & LLaMA 3 8B Chat ---
-transformers==4.44.0
-accelerate==1.26.0
-bitsandbytes==0.41.0
+# --- Transformers & Language Models ---
+transformers>=4.30.0
+accelerate>=0.20.0
+bitsandbytes>=0.39.0
 
-# --- Stable Diffusion XL / Pixel Art ---
-diffusers[torch]==0.21.3
-safetensors==0.3.3
-xformers==0.0.23
+# --- Stable Diffusion for Image Generation ---
+diffusers>=0.21.0
+safetensors>=0.3.0
+xformers>=0.0.20
 
-# --- Opsiyonel yardımcı kütüphaneler ---
-numpy==1.26.0
-Pillow==10.1.0
+# --- Core Dependencies ---
+numpy>=1.24.0
+Pillow>=10.0.0
+requests>=2.28.0
+
+# --- Production Models (uncomment when ready for production) ---
+# For LLaMA 3 8B:
+# transformers[torch]>=4.44.0
+# accelerate>=1.26.0
+# bitsandbytes>=0.41.0
+
+# For Stable Diffusion XL:
+# diffusers[torch]>=0.21.3
+# safetensors>=0.3.3
+# xformers>=0.0.23

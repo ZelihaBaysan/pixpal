@@ -46,12 +46,22 @@ services:
       MINIO_ACCESS_KEY: minioadmin
       MINIO_SECRET_KEY: minioadmin
       JWT_SECRET: devsecret
+      # AI Service URLs
+      CHATBOT_URL: http://chatbot:8001
+      AVATAR_URL: http://avatar:8002
+      PIXEL_URL: http://pixel:8003
     depends_on:
       - postgres
       - redis
       - minio
     ports:
       - "8000:8000"
+    networks:
+      - pixpal-network
+
+networks:
+  pixpal-network:
+    driver: bridge
 
 volumes:
   minio-data:

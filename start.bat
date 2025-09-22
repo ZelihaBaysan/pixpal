@@ -21,6 +21,10 @@ if errorlevel 1 (
 
 echo [SUCCESS] Docker ve Docker Compose hazır
 
+REM Network oluştur
+echo [INFO] Docker network oluşturuluyor...
+docker network create pixpal-network 2>nul
+
 REM Ana servisleri başlat
 echo [INFO] Ana servisleri başlatıyor...
 docker-compose up -d

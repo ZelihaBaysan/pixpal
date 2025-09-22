@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/character.dart';
+import '../theme/pixpal_theme.dart';
 
 class CharacterCard extends StatelessWidget {
   final Character character;
@@ -140,18 +141,7 @@ class CharacterCard extends StatelessWidget {
   }
 
   Color _getPersonaColor() {
-    switch (character.persona.toLowerCase()) {
-      case 'friendly':
-        return Colors.blue;
-      case 'playful':
-        return Colors.green;
-      case 'caring':
-        return Colors.pink;
-      case 'energetic':
-        return Colors.orange;
-      default:
-        return Colors.grey;
-    }
+    return PixPalTheme.getPersonaColor(character.persona);
   }
 
   Color _getStyleColor() {

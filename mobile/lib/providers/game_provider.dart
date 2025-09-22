@@ -1,206 +1,187 @@
-import 'dart:async';
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../models/game_state.dart';
+import '../games/shower_game.dart';
+import '../games/hunting_game.dart';
 
-class GameState {
-  final int? characterId;
-  final int hp;
-  final int energy;
-  final DateTime? cooldownUntil;
-  final bool isLoading;
+// Game types enum
+enum GameType { shower, hunting }
+
+// Game result model
+class GameResult {
+  final int score;
+  final int hpChange;
+  final int energyChange;
+  final bool completed;
+  final Map<String, dynamic> metadata;
+
+  GameResult({
+    required this.score,
+    required this.hpChange,
+    required this.energyChange,
+    required this.completed,
+    this.metadata = const {},
+  });
+}
+
+// Game state for mini games
+class MiniGameState {
+  final GameType? currentGame;
+  final bool isPlaying;
+  final GameResult? lastResult;
   final String? error;
-  final String currentAnimation;
 
-  const GameState({
-    this.characterId,
-    this.hp = 100,
-    this.energy = 100,
-    this.cooldownUntil,
-    this.isLoading = false,
+  const MiniGameState({
+    this.currentGame,
+    this.isPlaying = false,
+    this.lastResult,
     this.error,
-    this.currentAnimation = 'idle',
   });
 
-  GameState copyWith({
-    int? characterId,
-    int? hp,
-    int? energy,
-    DateTime? cooldownUntil,
-    bool? isLoading,
+  MiniGameState copyWith({
+    GameType? currentGame,
+    bool? isPlaying,
+    GameResult? lastResult,
     String? error,
-    String? currentAnimation,
   }) {
-    return GameState(
-      characterId: characterId ?? this.characterId,
-      hp: hp ?? this.hp,
-      energy: energy ?? this.energy,
-      cooldownUntil: cooldownUntil ?? this.cooldownUntil,
-      isLoading: isLoading ?? this.isLoading,
-      error: error,
-      currentAnimation: currentAnimation ?? this.currentAnimation,
+    return MiniGameState(
+      currentGame: currentGame ?? this.currentGame,
+      isPlaying: isPlaying ?? this.isPlaying,
+      lastResult: lastResult ?? this.lastResult,
+      error: error ?? this.error,
     );
-  }
-
-  bool get canRest => !isOnCooldown && energy < 100;
-  bool get canPlay => !isOnCooldown && hp > 10;
-  bool get canFeed => !isOnCooldown;
-  bool get canClean => !isOnCooldown;
-  bool get canExercise => !isOnCooldown && hp > 20;
-
-  bool get isOnCooldown {
-    if (cooldownUntil == null) return false;
-    return DateTime.now().isBefore(cooldownUntil!);
-  }
-
-  int get cooldownSecondsLeft {
-    if (cooldownUntil == null) return 0;
-    final now = DateTime.now();
-    if (now.isAfter(cooldownUntil!)) return 0;
-    return cooldownUntil!.difference(now).inSeconds;
   }
 }
 
-class GameNotifier extends StateNotifier<GameState> {
-  final ApiClient api;
-  Timer? _updateTimer;
+// Mini game notifier
+class MiniGameNotifier extends StateNotifier<MiniGameState> {
+  MiniGameNotifier() : super(const MiniGameState());
 
-  GameNotifier(this.api) : super(const GameState());
-
-  Future<void> loadGameState(int characterId) async {
+  void startGame(GameType gameType) {
     state = state.copyWith(
-      characterId: characterId,
-      isLoading: true,
+      currentGame: gameType,
+      isPlaying: true,
       error: null,
     );
+  }
 
+  void endGame(GameResult result) {
+    state = state.copyWith(
+      isPlaying: false,
+      lastResult: result,
+      currentGame: null,
+    );
+  }
+
+  void setError(String error) {
+    state = state.copyWith(
+      isPlaying: false,
+      error: error,
+      currentGame: null,
+    );
+  }
+
+  void clearResult() {
+    state = state.copyWith(
+      lastResult: null,
+      error: null,
+    );
+  }
+
+  // Helper method to get game instance
+  dynamic getGameInstance(GameType gameType) {
+    switch (gameType) {
+      case GameType.shower:
+        return ShowerGame();
+      case GameType.hunting:
+        return HuntingGame();
+    }
+  }
+
+  // Helper method to process game result
+  GameResult processGameResult(dynamic gameInstance, GameType gameType) {
+    final result = gameInstance.getGameResult();
+    
+    return GameResult(
+      score: result['score'] as int,
+      hpChange: result['hpChange'] as int,
+      energyChange: result['energyChange'] as int,
+      completed: result['completed'] as bool? ?? false,
+      metadata: result,
+    );
+  }
+}
+
+// Character game state notifier (for HP/Energy management)
+class CharacterGameNotifier extends StateNotifier<AsyncValue<GameState>> {
+  final ApiClient api;
+  final int? characterId;
+
+  CharacterGameNotifier(this.api, this.characterId) : super(const AsyncValue.loading()) {
+    if (characterId != null) {
+      fetchGameState();
+    }
+  }
+
+  Future<void> fetchGameState() async {
+    if (characterId == null) {
+      state = AsyncValue.error('No character selected', StackTrace.current);
+      return;
+    }
+    state = const AsyncValue.loading();
     try {
-      // For now, we'll start with default values
-      // In a real app, you would load the game state from the backend
-      state = state.copyWith(
-        isLoading: false,
-        hp: 100,
-        energy: 100,
-        cooldownUntil: null,
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      // Sync initial state
+      final res = await api.syncGameState(characterId: characterId!, hp: 100, energy: 100);
+      final gameState = GameState.fromJson(res.data as Map<String, dynamic>);
+      state = AsyncValue.data(gameState);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
+    }
+  }
+
+  Future<void> updateGameState({required int hp, required int energy}) async {
+    if (characterId == null) return;
+    try {
+      final res = await api.syncGameState(characterId: characterId!, hp: hp, energy: energy);
+      final updatedState = GameState.fromJson(res.data as Map<String, dynamic>);
+      state = AsyncValue.data(updatedState);
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
     }
   }
 
   Future<void> performAction(String action) async {
-    if (state.characterId == null) return;
-
-    state = state.copyWith(isLoading: true, error: null);
-
+    if (characterId == null) return;
+    state = state.when(
+      data: (data) => AsyncValue.data(data.copyWith(isPerformingAction: true)),
+      loading: () => const AsyncValue.loading(),
+      error: (e, st) => AsyncValue.error(e, st),
+    );
     try {
-      final response = await api.doGameAction(
-        characterId: state.characterId!,
-        action: action,
-      );
-
-      final data = Map<String, dynamic>.from(response.data as Map);
-      
-      DateTime? cooldownUntil;
-      if (data['cooldown_until'] != null) {
-        cooldownUntil = DateTime.fromMillisecondsSinceEpoch(
-          (data['cooldown_until'] as int) * 1000
-        );
-      }
-
-      state = state.copyWith(
-        hp: data['hp'] as int,
-        energy: data['energy'] as int,
-        cooldownUntil: cooldownUntil,
-        isLoading: false,
-      );
-
-      // Update animation based on action
-      _updateAnimationForAction(action);
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      final res = await api.doGameAction(characterId: characterId!, action: action);
+      final updatedState = GameState.fromJson(res.data as Map<String, dynamic>);
+      state = AsyncValue.data(updatedState.copyWith(isPerformingAction: false));
+    } catch (e, st) {
+      state = AsyncValue.error(e, st);
     }
-  }
-
-  Future<void> syncGameState() async {
-    if (state.characterId == null) return;
-
-    try {
-      final response = await api.syncGameState(
-        characterId: state.characterId!,
-        hp: state.hp,
-        energy: state.energy,
-      );
-
-      final data = Map<String, dynamic>.from(response.data as Map);
-      
-      DateTime? cooldownUntil;
-      if (data['cooldown_until'] != null) {
-        cooldownUntil = DateTime.fromMillisecondsSinceEpoch(
-          (data['cooldown_until'] as int) * 1000
-        );
-      }
-
-      state = state.copyWith(
-        hp: data['hp'] as int,
-        energy: data['energy'] as int,
-        cooldownUntil: cooldownUntil,
-      );
-    } catch (e) {
-      // Silently fail for sync operations
-      print('Failed to sync game state: $e');
-    }
-  }
-
-  void _updateAnimationForAction(String action) {
-    String animation;
-    switch (action) {
-      case 'rest':
-        animation = 'sleep';
-        break;
-      case 'play':
-        animation = 'happy';
-        break;
-      case 'feed':
-        animation = 'happy';
-        break;
-      case 'clean':
-        animation = 'idle';
-        break;
-      case 'exercise':
-        animation = 'jump';
-        break;
-      default:
-        animation = 'idle';
-    }
-
-    state = state.copyWith(currentAnimation: animation);
-
-    // Reset to idle after 2 seconds
-    Timer(const Duration(seconds: 2), () {
-      state = state.copyWith(currentAnimation: 'idle');
-    });
-  }
-
-  void clearError() {
-    state = state.copyWith(error: null);
-  }
-
-  @override
-  void dispose() {
-    _updateTimer?.cancel();
-    super.dispose();
   }
 }
 
-final gameProvider = StateNotifierProvider<GameNotifier, GameState>((ref) {
+// Providers
+final miniGameProvider = StateNotifierProvider<MiniGameNotifier, MiniGameState>((ref) {
+  return MiniGameNotifier();
+});
+
+final gameProvider = StateNotifierProvider.family<CharacterGameNotifier, AsyncValue<GameState>, int?>((ref, characterId) {
   final api = ref.read(apiClientProvider);
-  return GameNotifier(api);
+  return CharacterGameNotifier(api, characterId);
+});
+
+// Individual game providers for easy access
+final showerGameProvider = Provider<ShowerGame>((ref) {
+  return ShowerGame();
+});
+
+final huntingGameProvider = Provider<HuntingGame>((ref) {
+  return HuntingGame();
 });

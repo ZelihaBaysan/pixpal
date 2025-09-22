@@ -6,9 +6,19 @@ from pydantic import BaseModel
 import httpx
 import base64
 from io import BytesIO
+import torch
+from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
+from PIL import Image
+import logging
 
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="PixPal Avatar AI Service")
+
+# Global model variables
+pipe = None
 
 
 class AvatarRequest(BaseModel):
@@ -27,21 +37,95 @@ class AvatarResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
+    model_loaded: bool = False
 
+
+def load_stable_diffusion_model():
+    """Load Stable Diffusion model for avatar generation"""
+    global pipe
+    
+    try:
+        logger.info("Loading Stable Diffusion model...")
+        
+        # Use a smaller, faster model for demo
+        model_id = "runwayml/stable-diffusion-v1-5"  # Free model
+        
+        # Load pipeline
+        pipe = StableDiffusionPipeline.from_pretrained(
+            model_id,
+            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+            safety_checker=None,  # Disable for faster generation
+            requires_safety_checker=False
+        )
+        
+        # Use faster scheduler
+        pipe.scheduler = DPMSolverMultistepScheduler.from_config(pipe.scheduler.config)
+        
+        # Move to GPU if available
+        if torch.cuda.is_available():
+            pipe = pipe.to("cuda")
+        
+        # Enable memory efficient attention
+        pipe.enable_attention_slicing()
+        
+        logger.info("Stable Diffusion model loaded successfully!")
+        
+    except Exception as e:
+        logger.error(f"Failed to load Stable Diffusion model: {e}")
+        pipe = None
+
+def generate_avatar_image(prompt: str, width: int = 512, height: int = 512) -> str:
+    """Generate avatar image and return as base64"""
+    global pipe
+    
+    if pipe is None:
+        raise Exception("Model not loaded")
+    
+    try:
+        # Generate image
+        with torch.autocast("cuda" if torch.cuda.is_available() else "cpu"):
+            image = pipe(
+                prompt,
+                width=width,
+                height=height,
+                num_inference_steps=20,  # Faster generation
+                guidance_scale=7.5,
+                num_images_per_prompt=1
+            ).images[0]
+        
+        # Convert to base64
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+        img_str = base64.b64encode(buffer.getvalue()).decode()
+        
+        return img_str
+        
+    except Exception as e:
+        logger.error(f"Image generation failed: {e}")
+        raise
+
+@app.on_event("startup")
+async def startup_event():
+    """Load model on startup"""
+    try:
+        load_stable_diffusion_model()
+    except Exception as e:
+        logger.error(f"Failed to load model on startup: {e}")
 
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
-    return HealthResponse(status="ok")
+    return HealthResponse(status="ok", model_loaded=pipe is not None)
 
 
 @app.post("/generate", response_model=AvatarResponse)
 async def generate_avatar(request: AvatarRequest):
     """
-    Generate avatar images for a character.
-    This is a simplified implementation that returns placeholder images.
-    In a real implementation, this would call Stable Diffusion or similar AI model.
+    Generate avatar images using Stable Diffusion AI model.
     """
     try:
+        if pipe is None:
+            raise HTTPException(status_code=503, detail="AI model not loaded")
+        
         # Generate prompt based on character attributes
         if request.prompt:
             base_prompt = request.prompt
@@ -50,30 +134,43 @@ async def generate_avatar(request: AvatarRequest):
         
         # Add persona-based modifiers
         persona_modifiers = {
-            "friendly": "smiling, warm expression, kind eyes",
-            "playful": "cheerful, mischievous smile, bright eyes",
-            "caring": "gentle expression, soft eyes, nurturing appearance",
-            "energetic": "excited expression, bright eyes, dynamic pose"
+            "friendly": "smiling, warm expression, kind eyes, gentle face",
+            "playful": "cheerful, mischievous smile, bright eyes, fun expression",
+            "caring": "gentle expression, soft eyes, nurturing appearance, peaceful",
+            "energetic": "excited expression, bright eyes, dynamic pose, enthusiastic"
         }
         
         persona_desc = persona_modifiers.get(request.persona.lower(), "friendly expression")
         
         # Generate main avatar image
-        main_prompt = f"{base_prompt}, {persona_desc}, full body, detailed, high quality"
+        main_prompt = f"{base_prompt}, {persona_desc}, full body, detailed, high quality, anime style, beautiful"
         
-        # For now, return placeholder images
-        # In production, this would call Stable Diffusion API
-        main_image_url = f"https://placehold.co/512x512/png?text=Avatar+{request.character_id}"
+        try:
+            # Generate main image
+            main_image_b64 = generate_avatar_image(main_prompt, 512, 512)
+            main_image_url = f"data:image/png;base64,{main_image_b64}"
+        except Exception as e:
+            logger.error(f"Main image generation failed: {e}")
+            main_image_url = f"https://placehold.co/512x512/png?text=Avatar+{request.character_id}"
         
         # Generate expression variations
-        expressions = [
-            f"https://placehold.co/256x256/png?text=Happy+{request.name}",
-            f"https://placehold.co/256x256/png?text=Sad+{request.name}",
-            f"https://placehold.co/256x256/png?text=Angry+{request.name}",
-            f"https://placehold.co/256x256/png?text=Surprised+{request.name}",
-            f"https://placehold.co/256x256/png?text=Sleepy+{request.name}",
-            f"https://placehold.co/256x256/png?text=Excited+{request.name}"
+        expressions = []
+        expression_prompts = [
+            f"{base_prompt}, {persona_desc}, happy expression, smiling, cheerful",
+            f"{base_prompt}, {persona_desc}, sad expression, teary eyes, melancholy",
+            f"{base_prompt}, {persona_desc}, angry expression, frowning, upset",
+            f"{base_prompt}, {persona_desc}, surprised expression, wide eyes, shocked",
+            f"{base_prompt}, {persona_desc}, sleepy expression, tired eyes, yawning",
+            f"{base_prompt}, {persona_desc}, excited expression, sparkling eyes, enthusiastic"
         ]
+        
+        for i, expr_prompt in enumerate(expression_prompts):
+            try:
+                expr_image_b64 = generate_avatar_image(expr_prompt, 256, 256)
+                expressions.append(f"data:image/png;base64,{expr_image_b64}")
+            except Exception as e:
+                logger.error(f"Expression {i} generation failed: {e}")
+                expressions.append(f"https://placehold.co/256x256/png?text=Expr+{i}+{request.name}")
         
         metadata = {
             "character_id": request.character_id,
@@ -81,7 +178,8 @@ async def generate_avatar(request: AvatarRequest):
             "persona": request.persona,
             "generated_prompt": main_prompt,
             "expressions_count": len(expressions),
-            "generation_method": "placeholder"  # Would be "stable_diffusion" in production
+            "generation_method": "stable_diffusion",
+            "model_used": "stable-diffusion-v1-5"
         }
         
         return AvatarResponse(

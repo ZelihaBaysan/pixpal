@@ -2,3 +2,16 @@ fastapi==0.115.6
 uvicorn[standard]==0.32.0
 httpx==0.28.1
 pydantic==2.10.6
+
+# Pixel Art AI Dependencies
+torch>=2.0.0
+diffusers>=0.21.0
+transformers>=4.30.0
+accelerate>=0.20.0
+xformers>=0.0.20
+pillow>=10.0.0
+
+# For production pixel art models (uncomment when ready)
+# diffusers[torch]>=0.21.3
+# safetensors>=0.3.3
+# xformers>=0.0.23

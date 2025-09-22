@@ -74,17 +74,21 @@ print_status "PixPal projesi başlatılıyor..."
 # 1. Docker kontrolü
 check_docker
 
-# 2. Ana servisleri başlat
+# 2. Network oluştur
+print_status "Docker network oluşturuluyor..."
+docker network create pixpal-network 2>/dev/null || true
+
+# 3. Ana servisleri başlat
 print_status "Ana servisleri başlatıyor..."
 docker-compose up -d
 
-# 3. AI servislerini başlat
+# 4. AI servislerini başlat
 print_status "AI servislerini başlatıyor..."
 cd ai
 docker-compose -f docker-compose.ai.yml up -d
 cd ..
 
-# 4. Servisleri kontrol et
+# 5. Servisleri kontrol et
 print_status "Servislerin hazır olmasını bekliyor..."
 
 check_service "http://localhost:8000/health" "Backend API"
@@ -92,7 +96,7 @@ check_service "http://localhost:8001/health" "Chatbot AI"
 check_service "http://localhost:8002/health" "Avatar AI"
 check_service "http://localhost:8003/health" "Pixel AI"
 
-# 5. Durum raporu
+# 6. Durum raporu
 echo ""
 print_success "🎉 Tüm servisler başarıyla başlatıldı!"
 echo ""

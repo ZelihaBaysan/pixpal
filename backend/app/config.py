@@ -1,6 +1,6 @@
 import secrets
 from pydantic_settings import BaseSettings
-from pydantic import Field, validator
+from pydantic import Field, field_validator
 
 
 class Settings(BaseSettings):
@@ -27,16 +27,20 @@ class Settings(BaseSettings):
     cors_origins: str = Field(default="http://localhost:3000,http://localhost:8080", alias="CORS_ORIGINS")
     cors_credentials: bool = Field(default=True, alias="CORS_CREDENTIALS")
 
-    @validator("jwt_secret", pre=True, always=True)
+    @field_validator("jwt_secret", mode="before")
+    @classmethod
     def generate_jwt_secret(cls, v):
         """Generate a secure JWT secret if not provided"""
         if not v or v == "devsecret":
-            if cls.app_env == "local":
+            # Get app_env from class or default to local
+            app_env = getattr(cls, 'app_env', 'local')
+            if app_env == "local":
                 return "devsecret"  # Allow dev secret for local development
             return secrets.token_urlsafe(32)
         return v
 
-    @validator("cors_origins", pre=True)
+    @field_validator("cors_origins", mode="before")
+    @classmethod
     def parse_cors_origins(cls, v):
         """Parse comma-separated CORS origins"""
         if isinstance(v, str):

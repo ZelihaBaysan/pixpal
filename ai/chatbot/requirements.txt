@@ -2,3 +2,15 @@ fastapi==0.115.6
 uvicorn[standard]==0.32.0
 httpx==0.28.1
 pydantic==2.10.6
+
+# AI Model Dependencies
+torch>=2.0.0
+transformers>=4.30.0
+accelerate>=0.20.0
+bitsandbytes>=0.39.0
+
+# For production LLaMA 3 8B (uncomment when ready)
+# transformers[torch]>=4.44.0
+# accelerate>=1.26.0
+# bitsandbytes>=0.41.0
+# safetensors>=0.3.3

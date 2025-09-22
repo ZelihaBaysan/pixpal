@@ -4,9 +4,19 @@ from typing import Dict, List, Any, Optional
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel
 import httpx
+import torch
+from diffusers import StableDiffusionPipeline, DPMSolverMultistepScheduler
+from PIL import Image
+import logging
 
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="PixPal Pixel Art AI Service")
+
+# Global model variables
+pixel_pipe = None
 
 
 class SpriteRequest(BaseModel):
@@ -25,36 +35,122 @@ class SpriteResponse(BaseModel):
 
 class HealthResponse(BaseModel):
     status: str
+    model_loaded: bool = False
 
+
+def load_pixel_art_model():
+    """Load Stable Diffusion model for pixel art generation"""
+    global pixel_pipe
+    
+    try:
+        logger.info("Loading Pixel Art AI model...")
+        
+        # Use a pixel art specialized model or regular SD with pixel art prompts
+        model_id = "runwayml/stable-diffusion-v1-5"  # Free model
+        
+        # Load pipeline
+        pixel_pipe = StableDiffusionPipeline.from_pretrained(
+            model_id,
+            torch_dtype=torch.float16 if torch.cuda.is_available() else torch.float32,
+            safety_checker=None,  # Disable for faster generation
+            requires_safety_checker=False
+        )
+        
+        # Use faster scheduler
+        pixel_pipe.scheduler = DPMSolverMultistepScheduler.from_config(pixel_pipe.scheduler.config)
+        
+        # Move to GPU if available
+        if torch.cuda.is_available():
+            pixel_pipe = pixel_pipe.to("cuda")
+        
+        # Enable memory efficient attention
+        pixel_pipe.enable_attention_slicing()
+        
+        logger.info("Pixel Art AI model loaded successfully!")
+        
+    except Exception as e:
+        logger.error(f"Failed to load Pixel Art model: {e}")
+        pixel_pipe = None
+
+def generate_pixel_sprite(prompt: str, width: int = 256, height: int = 256) -> str:
+    """Generate pixel art sprite and return as base64"""
+    global pixel_pipe
+    
+    if pixel_pipe is None:
+        raise Exception("Model not loaded")
+    
+    try:
+        # Add pixel art specific prompts
+        pixel_prompt = f"{prompt}, pixel art, 8-bit style, retro game sprite, clean lines, limited colors, game character"
+        
+        # Generate image
+        with torch.autocast("cuda" if torch.cuda.is_available() else "cpu"):
+            image = pixel_pipe(
+                pixel_prompt,
+                width=width,
+                height=height,
+                num_inference_steps=20,  # Faster generation
+                guidance_scale=7.5,
+                num_images_per_prompt=1
+            ).images[0]
+        
+        # Convert to base64
+        import base64
+        from io import BytesIO
+        
+        buffer = BytesIO()
+        image.save(buffer, format="PNG")
+        img_str = base64.b64encode(buffer.getvalue()).decode()
+        
+        return img_str
+        
+    except Exception as e:
+        logger.error(f"Pixel art generation failed: {e}")
+        raise
+
+@app.on_event("startup")
+async def startup_event():
+    """Load model on startup"""
+    try:
+        load_pixel_art_model()
+    except Exception as e:
+        logger.error(f"Failed to load model on startup: {e}")
 
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
-    return HealthResponse(status="ok")
+    return HealthResponse(status="ok", model_loaded=pixel_pipe is not None)
 
 
 @app.post("/generate", response_model=SpriteResponse)
 async def generate_sprite(request: SpriteRequest):
     """
-    Generate pixel art sprite sheets for a character.
-    This is a simplified implementation that returns placeholder images.
-    In a real implementation, this would call a pixel art AI model.
+    Generate pixel art sprite using AI model.
     """
     try:
-        # Generate sprite sheet based on character attributes
-        base_prompt = f"Pixel art character {request.name}, {request.persona} personality"
+        if pixel_pipe is None:
+            raise HTTPException(status_code=503, detail="AI model not loaded")
+        
+        # Generate sprite based on character attributes
+        base_prompt = f"Pixel art character {request.name}, {request.persona} personality, {request.style} style"
         
         # Add persona-based color schemes
         color_schemes = {
-            "friendly": "warm colors, soft pastels",
-            "playful": "bright colors, vibrant palette",
-            "caring": "gentle colors, muted tones",
-            "energetic": "bold colors, high contrast"
+            "friendly": "warm colors, soft pastels, gentle tones",
+            "playful": "bright colors, vibrant palette, cheerful hues",
+            "caring": "gentle colors, muted tones, soothing palette",
+            "energetic": "bold colors, high contrast, dynamic shades"
         }
         
         color_desc = color_schemes.get(request.persona.lower(), "warm colors")
+        full_prompt = f"{base_prompt}, {color_desc}"
         
-        # Generate sprite sheet URL (placeholder)
-        sprite_sheet_url = f"https://placehold.co/256x256/png?text=Sprite+{request.character_id}"
+        try:
+            # Generate sprite sheet
+            sprite_b64 = generate_pixel_sprite(full_prompt, 256, 256)
+            sprite_sheet_url = f"data:image/png;base64,{sprite_b64}"
+        except Exception as e:
+            logger.error(f"Sprite generation failed: {e}")
+            sprite_sheet_url = f"https://placehold.co/256x256/png?text=Sprite+{request.character_id}"
         
         # Define animation metadata
         animations = {
@@ -111,7 +207,10 @@ async def generate_sprite(request: SpriteRequest):
                 "width": 32,
                 "height": 32
             },
-            "generation_method": "placeholder"  # Would be "pixel_ai" in production
+            "generation_method": "stable_diffusion_pixel",
+            "model_used": "stable-diffusion-v1-5",
+            "generated_prompt": full_prompt,
+            "color_scheme": color_desc
         }
         
         return SpriteResponse(

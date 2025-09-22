@@ -8,6 +8,7 @@ import 'providers/character_provider.dart';
 import 'providers/auth_provider.dart';
 import 'screens/login_screen.dart';
 import 'screens/home_screen.dart';
+import 'theme/pixpal_theme.dart';
 
 void main() {
   const config = AppConfig(baseUrl: 'http://10.0.2.2:8000');
@@ -27,15 +28,13 @@ class PixPalApp extends ConsumerWidget {
 
     return MaterialApp(
       title: 'PixPal',
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      theme: PixPalTheme.lightTheme,
       home: authState.isAuthenticated ? const HomeScreen() : const LoginScreen(),
       routes: {
         '/login': (context) => const LoginScreen(),
         '/home': (context) => const HomeScreen(),
       },
+      debugShowCheckedModeBanner: false,
     );
   }
 }

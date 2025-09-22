@@ -1,45 +1,46 @@
 @echo off
 setlocal enabledelayedexpansion
+chcp 65001 >nul
 
-REM PixPal Hızlı Başlangıç Script'i (Windows)
-echo 🚀 PixPal Projesini Başlatıyor...
+REM PixPal Quick Start Script (Windows)
+echo 🚀 Starting PixPal Project...
 
-REM Docker kontrolü
+REM Docker check
 docker --version >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] Docker bulunamadı. Lütfen Docker Desktop'ı yükleyin.
+    echo [ERROR] Docker not found. Please install Docker Desktop.
     pause
     exit /b 1
 )
 
 docker-compose --version >nul 2>&1
 if errorlevel 1 (
-    echo [ERROR] Docker Compose bulunamadı. Lütfen Docker Desktop'ı yükleyin.
+    echo [ERROR] Docker Compose not found. Please install Docker Desktop.
     pause
     exit /b 1
 )
 
-echo [SUCCESS] Docker ve Docker Compose hazır
+echo [SUCCESS] Docker and Docker Compose ready
 
-REM Network oluştur
-echo [INFO] Docker network oluşturuluyor...
+REM Create network
+echo [INFO] Creating Docker network...
 docker network create pixpal-network 2>nul
 
-REM Ana servisleri başlat
-echo [INFO] Ana servisleri başlatıyor...
+REM Start main services
+echo [INFO] Starting main services...
 docker-compose up -d
 
-REM AI servislerini başlat
-echo [INFO] AI servislerini başlatıyor...
+REM Start AI services
+echo [INFO] Starting AI services...
 cd ai
 docker-compose -f docker-compose.ai.yml up -d
 cd ..
 
-REM Servisleri kontrol et
-echo [INFO] Servislerin hazır olmasını bekliyor...
+REM Check services
+echo [INFO] Waiting for services to be ready...
 timeout /t 10 /nobreak >nul
 
-REM Health check fonksiyonu
+REM Health check function
 :check_service
 set url=%1
 set name=%2
@@ -55,24 +56,24 @@ if errorlevel 1 (
         timeout /t 2 /nobreak >nul
         goto check_loop
     ) else (
-        echo [WARNING] %name% servisi henüz hazır değil, devam ediliyor...
+        echo [WARNING] %name% service not ready yet, continuing...
         goto :eof
     )
 ) else (
-    echo [SUCCESS] %name% servisi hazır!
+    echo [SUCCESS] %name% service ready!
     goto :eof
 )
 
-REM Servis kontrolleri
+REM Service checks
 call :check_service "http://localhost:8000/health" "Backend API"
 call :check_service "http://localhost:8001/health" "Chatbot AI"
 call :check_service "http://localhost:8002/health" "Avatar AI"
 call :check_service "http://localhost:8003/health" "Pixel AI"
 
 echo.
-echo [SUCCESS] 🎉 Tüm servisler başarıyla başlatıldı!
+echo [SUCCESS] 🎉 All services started successfully!
 echo.
-echo 📱 Servis URL'leri:
+echo 📱 Service URLs:
 echo    Backend API:    http://localhost:8000
 echo    API Docs:       http://localhost:8000/docs
 echo    Chatbot AI:     http://localhost:8001
@@ -80,16 +81,16 @@ echo    Avatar AI:      http://localhost:8002
 echo    Pixel AI:       http://localhost:8003
 echo    MinIO Console:  http://localhost:9001
 echo.
-echo 📱 Mobile App için:
+echo 📱 For Mobile App:
 echo    cd mobile
 echo    flutter pub get
 echo    flutter run
 echo.
-echo 🔧 Demo Hesap:
+echo 🔧 Demo Account:
 echo    Email: demo@example.com
-echo    Şifre: demo123
+echo    Password: demo123
 echo.
-echo [INFO] Docker container durumları:
+echo [INFO] Docker container status:
 docker-compose ps
 echo.
 cd ai
@@ -97,5 +98,5 @@ docker-compose -f docker-compose.ai.yml ps
 cd ..
 
 echo.
-echo [INFO] Mobile app'i başlatmak için yukarıdaki komutları çalıştırın.
+echo [INFO] Run the above commands to start the mobile app.
 pause

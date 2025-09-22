@@ -1,4 +1,4 @@
-version: "3.9"
+# version: "3.9"  # Obsolete in newer Docker Compose
 
 services:
   chatbot:

@@ -2,7 +2,133 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
+import '../models/character.dart';
 
+class CharacterState {
+  final List<Character> characters;
+  final bool isLoading;
+  final String? error;
+
+  const CharacterState({
+    this.characters = const [],
+    this.isLoading = false,
+    this.error,
+  });
+
+  CharacterState copyWith({
+    List<Character>? characters,
+    bool? isLoading,
+    String? error,
+  }) {
+    return CharacterState(
+      characters: characters ?? this.characters,
+      isLoading: isLoading ?? this.isLoading,
+      error: error,
+    );
+  }
+}
+
+class CharacterNotifier extends StateNotifier<CharacterState> {
+  final ApiClient api;
+
+  CharacterNotifier(this.api) : super(const CharacterState());
+
+  Future<void> loadCharacters() async {
+    state = state.copyWith(isLoading: true, error: null);
+
+    try {
+      // In a real app, you would load characters from the backend
+      // For now, we'll use empty list
+      state = state.copyWith(
+        isLoading: false,
+        characters: [],
+      );
+    } catch (e) {
+      state = state.copyWith(
+        isLoading: false,
+        error: e.toString(),
+      );
+    }
+  }
+
+  Future<Character?> createCharacter({
+    required String name,
+    required String persona,
+    required String style,
+  }) async {
+    try {
+      final response = await api.createCharacter(
+        name: name,
+        persona: persona,
+        style: style,
+      );
+
+      final data = Map<String, dynamic>.from(response.data as Map);
+      final character = Character.fromJson(data);
+
+      state = state.copyWith(
+        characters: [...state.characters, character],
+      );
+
+      return character;
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+      return null;
+    }
+  }
+
+  Future<Character?> getCharacter(int id) async {
+    try {
+      final response = await api.getCharacter(id);
+      final data = Map<String, dynamic>.from(response.data as Map);
+      return Character.fromJson(data);
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+      return null;
+    }
+  }
+
+  Future<bool> updateCharacter(int id, {
+    String? name,
+    String? persona,
+    String? style,
+  }) async {
+    try {
+      // This would call the update endpoint in a real app
+      // For now, we'll just update the local state
+      final characterIndex = state.characters.indexWhere((c) => c.id == id);
+      if (characterIndex != -1) {
+        final character = state.characters[characterIndex];
+        final updatedCharacter = character.copyWith(
+          name: name ?? character.name,
+          persona: persona ?? character.persona,
+          style: style ?? character.style,
+        );
+
+        final updatedCharacters = List<Character>.from(state.characters);
+        updatedCharacters[characterIndex] = updatedCharacter;
+
+        state = state.copyWith(characters: updatedCharacters);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      state = state.copyWith(error: e.toString());
+      return false;
+    }
+  }
+
+  void clearError() {
+    state = state.copyWith(error: null);
+  }
+}
+
+final characterProvider = StateNotifierProvider<CharacterNotifier, CharacterState>((ref) {
+  final api = ref.read(apiClientProvider);
+  return CharacterNotifier(api);
+});
+
+// AI Job Provider (moved from character_provider.dart)
 class AiJobState {
   final String? jobId;
   final String status; // pending | processing | done | failed
@@ -52,11 +178,8 @@ class AiJobNotifier extends StateNotifier<AiJobState> {
 }
 
 final aiJobProvider = StateNotifierProvider<AiJobNotifier, AiJobState>((ref) {
-  // Expect an ApiClient provider elsewhere; for now, throw if missing to keep it minimal
   final api = ref.read(apiClientProvider);
   return AiJobNotifier(api);
 });
 
 final apiClientProvider = Provider<ApiClient>((ref) => throw UnimplementedError('Provide ApiClient via override in your App scope'));
-
-

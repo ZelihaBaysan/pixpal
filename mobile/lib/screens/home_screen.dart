@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 import '../providers/character_provider.dart';
+import '../models/character.dart';
+import '../widgets/character_card.dart';
 import 'character_create_screen.dart';
 import 'chat_screen.dart';
 import 'game_screen.dart';

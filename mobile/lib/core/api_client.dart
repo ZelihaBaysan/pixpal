@@ -1,0 +1,93 @@
+import 'package:dio/dio.dart';
+
+class ApiClient {
+  final Dio dio;
+
+  ApiClient(this.dio);
+
+  void addAuthInterceptor({required void Function() onUnauthorized}) {
+    dio.interceptors.clear();
+    dio.interceptors.add(InterceptorsWrapper(
+      onRequest: (options, handler) {
+        handler.next(options);
+      },
+      onError: (e, handler) {
+        if (e.response?.statusCode == 401) {
+          onUnauthorized();
+        }
+        handler.next(e);
+      },
+    ));
+  }
+
+  Future<Response<dynamic>> createAiJob({required String type, Map<String, dynamic>? payload}) {
+    return dio.post('/ai/jobs', data: {
+      'type': type,
+      'payload': payload ?? <String, dynamic>{},
+    });
+  }
+
+  Future<Response<dynamic>> getAiJob(String jobId) {
+    return dio.get('/ai/jobs/$jobId');
+  }
+
+  // Auth
+  Future<Response<dynamic>> register({required String email, required String password}) {
+    return dio.post('/auth/register', data: {'email': email, 'password': password});
+  }
+
+  Future<Response<dynamic>> login({required String email, required String password}) {
+    return dio.post('/auth/login', data: {'email': email, 'password': password});
+  }
+
+  // Characters
+  Future<Response<dynamic>> createCharacter({required String name, String? persona, String? style}) {
+    return dio.post('/characters', data: {'name': name, 'persona': persona, 'style': style});
+  }
+
+  Future<Response<dynamic>> getCharacter(int id) {
+    return dio.get('/characters/$id');
+  }
+
+  // Chat
+  Future<Response<dynamic>> postChat({required int characterId, required List<Map<String, dynamic>> messages}) {
+    return dio.post('/chat/messages', data: {'character_id': characterId, 'messages': messages});
+  }
+
+  // Games
+  Future<Response<dynamic>> syncGameState({required int characterId, required int hp, required int energy}) {
+    return dio.post('/games/state', data: {'character_id': characterId, 'hp': hp, 'energy': energy});
+  }
+
+  Future<Response<dynamic>> doGameAction({required int characterId, required String action}) {
+    return dio.post('/games/actions', data: {'character_id': characterId, 'action': action});
+  }
+
+  // Store
+  Future<Response<dynamic>> listStoreItems() {
+    return dio.get('/store/items');
+  }
+
+  Future<Response<dynamic>> verifyPurchase({required String platform, required String receipt, required String itemId}) {
+    return dio.post('/store/purchase/verify', data: {'platform': platform, 'receipt': receipt, 'item_id': itemId});
+  }
+
+  // Storage
+  Future<Response<dynamic>> presignPut({required String bucket, required String objectName, int expires = 3600}) {
+    return dio.post('/storage/presign/put', data: {
+      'bucket': bucket,
+      'object_name': objectName,
+      'expires': expires,
+    });
+  }
+
+  Future<Response<dynamic>> presignGet({required String bucket, required String objectName, int expires = 3600}) {
+    return dio.post('/storage/presign/get', data: {
+      'bucket': bucket,
+      'object_name': objectName,
+      'expires': expires,
+    });
+  }
+}
+
+

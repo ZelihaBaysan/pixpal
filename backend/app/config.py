@@ -1,0 +1,62 @@
+import secrets
+from pydantic_settings import BaseSettings
+from pydantic import Field, validator
+
+
+class Settings(BaseSettings):
+    app_env: str = Field(default="local", alias="APP_ENV")
+    port: int = Field(default=8000, alias="PORT")
+
+    database_url: str = Field(default="postgresql+asyncpg://pixpal:pixpal@localhost:5432/pixpal", alias="DATABASE_URL")
+    redis_url: str = Field(default="redis://localhost:6379/0", alias="REDIS_URL")
+
+    minio_endpoint: str = Field(default="http://localhost:9000", alias="MINIO_ENDPOINT")
+    minio_access_key: str = Field(default="minioadmin", alias="MINIO_ACCESS_KEY")
+    minio_secret_key: str = Field(default="minioadmin", alias="MINIO_SECRET_KEY")
+
+    jwt_secret: str = Field(default="", alias="JWT_SECRET")
+    jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
+    jwt_expire_hours: int = Field(default=12, alias="JWT_EXPIRE_HOURS")
+
+    # AI Service URLs
+    chatbot_url: str = Field(default="http://localhost:8001", alias="CHATBOT_URL")
+    avatar_url: str = Field(default="http://localhost:8002", alias="AVATAR_URL")
+    pixel_url: str = Field(default="http://localhost:8003", alias="PIXEL_URL")
+
+    # CORS Settings
+    cors_origins: str = Field(default="http://localhost:3000,http://localhost:8080", alias="CORS_ORIGINS")
+    cors_credentials: bool = Field(default=True, alias="CORS_CREDENTIALS")
+
+    @validator("jwt_secret", pre=True, always=True)
+    def generate_jwt_secret(cls, v):
+        """Generate a secure JWT secret if not provided"""
+        if not v or v == "devsecret":
+            if cls.app_env == "local":
+                return "devsecret"  # Allow dev secret for local development
+            return secrets.token_urlsafe(32)
+        return v
+
+    @validator("cors_origins", pre=True)
+    def parse_cors_origins(cls, v):
+        """Parse comma-separated CORS origins"""
+        if isinstance(v, str):
+            return [origin.strip() for origin in v.split(",") if origin.strip()]
+        return v
+
+    @property
+    def is_production(self) -> bool:
+        return self.app_env.lower() in ["production", "prod"]
+
+    @property
+    def is_development(self) -> bool:
+        return self.app_env.lower() in ["local", "development", "dev"]
+
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+        case_sensitive = False
+
+
+settings = Settings()  # singleton for simple usage
+
+

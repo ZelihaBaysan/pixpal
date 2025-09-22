@@ -4,7 +4,7 @@ uvicorn[standard]==0.32.0
 
 # Database ve ORM
 sqlalchemy==2.0.38
-asyncpg==0.31.2  # PostgreSQL driver
+asyncpg==0.30.0  # PostgreSQL driver
 psycopg2-binary==2.9.10  # Alternatif driver
 alembic==1.14.1  # DB Migrations için
 
@@ -22,3 +22,6 @@ httpx==0.28.1
 # Diğer
 pydantic==2.10.6
 pydantic-settings==2.8.0
+redis==5.0.8
+rq==1.16.2
+minio==7.2.7

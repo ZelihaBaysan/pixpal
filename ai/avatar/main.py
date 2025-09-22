@@ -47,7 +47,7 @@ def load_stable_diffusion_model():
     try:
         logger.info("Loading Stable Diffusion model...")
         
-        # Use a smaller, faster model for demo
+        # Use a smaller, faster model for development
         model_id = "runwayml/stable-diffusion-v1-5"  # Free model
         
         # Load pipeline
@@ -111,6 +111,20 @@ async def startup_event():
         load_stable_diffusion_model()
     except Exception as e:
         logger.error(f"Failed to load model on startup: {e}")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Clean up resources on shutdown"""
+    global pipe
+    try:
+        if pipe is not None:
+            del pipe
+        # Clear GPU cache if available
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        logger.info("Avatar model resources cleaned up successfully")
+    except Exception as e:
+        logger.error(f"Error during cleanup: {e}")
 
 @app.get("/health", response_model=HealthResponse)
 async def health_check():

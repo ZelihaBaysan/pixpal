@@ -1,6 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models import ChatMessage as ChatMessageModel, Character, User
@@ -11,8 +12,16 @@ from app.utils import get_current_user_token
 
 router = APIRouter()
 
-# Initialize AI client
-ai_client = AIClient()
+# Singleton AI client instance
+_ai_client: AIClient | None = None
+
+
+def get_ai_client() -> AIClient:
+    """Get singleton AI client instance"""
+    global _ai_client
+    if _ai_client is None:
+        _ai_client = AIClient()
+    return _ai_client
 
 
 @router.post("/messages", response_model=ChatResponse)
@@ -21,16 +30,35 @@ async def post_message(
     db: AsyncSession = Depends(get_db),
     sub: str = Depends(get_current_user_token),
 ):
-    user = await db.scalar(select(User).where(User.email == sub))
-    char = await db.scalar(select(Character).where(Character.id == req.character_id))
-    if not char or char.user_id != user.id:
+    """Send messages to a character and get AI response"""
+    # Get user with single query
+    user = await db.scalar(
+        select(User)
+        .where(User.email == sub)
+        .options(selectinload(User.characters))
+    )
+    if not user:
+        raise HTTPException(status_code=401, detail="User not found")
+
+    # Get character with authorization check
+    char = await db.scalar(
+        select(Character)
+        .where(Character.id == req.character_id)
+        .where(Character.user_id == user.id)
+        .options(selectinload(Character.user))
+    )
+    if not char:
         raise HTTPException(status_code=404, detail="Character not found")
 
-    # Save incoming messages
-    for m in req.messages:
-        db.add(ChatMessageModel(character_id=char.id, role=m.role, content=m.content))
+    # Save incoming messages in batch
+    chat_messages = [
+        ChatMessageModel(character_id=char.id, role=m.role, content=m.content)
+        for m in req.messages
+    ]
+    db.add_all(chat_messages)
 
-    # Generate AI response
+    # Generate AI response using singleton client
+    ai_client = get_ai_client()
     try:
         # Convert messages to the format expected by AI client
         ai_messages = [{"role": m.role, "content": m.content} for m in req.messages]

@@ -1,6 +1,6 @@
 from datetime import datetime
 from typing import Optional, List, Literal, Dict, Any
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 # Auth Schemas
@@ -46,7 +46,17 @@ class CharacterResponse(BaseModel):
 # Chat Schemas
 class ChatMessage(BaseModel):
     role: Literal["user", "assistant", "system"]
-    content: str = Field(min_length=1, max_length=2000)
+    content: str = Field(min_length=1, max_length=2000, description="Message content")
+    
+    @field_validator('content')
+    @classmethod
+    def validate_content(cls, v):
+        if not v or not v.strip():
+            raise ValueError('Message content cannot be empty')
+        # Basic XSS protection
+        if '<script>' in v.lower() or 'javascript:' in v.lower():
+            raise ValueError('Invalid content detected')
+        return v.strip()
 
 
 class ChatRequest(BaseModel):

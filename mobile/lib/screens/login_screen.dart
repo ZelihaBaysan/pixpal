@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/pixpal_logo.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -15,6 +16,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
   bool _obscurePassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -25,6 +27,10 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
       await ref.read(authProvider.notifier).login(
@@ -37,12 +43,32 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
+        String errorMessage = 'Login failed';
+        if (e.toString().contains('Connection timeout')) {
+          errorMessage = 'Connection timeout. Please check your internet connection and ensure the backend is running.';
+        } else if (e.toString().contains('Unable to connect')) {
+          errorMessage = 'Unable to connect to server. Please ensure the backend is running on http://10.0.2.2:8000';
+        } else if (e.toString().contains('401')) {
+          errorMessage = 'Invalid email or password. Please check your credentials.';
+        } else if (e.toString().contains('400')) {
+          errorMessage = 'Invalid email or password format. Please check your input.';
+        } else {
+          errorMessage = 'Login failed: ${e.toString()}';
+        }
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Login failed: $e'),
+            content: Text(errorMessage),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }
@@ -61,32 +87,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               mainAxisAlignment: MainAxisAlignment.center,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // Logo/Title
-                const Icon(
-                  Icons.pets,
-                  size: 80,
-                  color: Colors.blue,
-                ),
-                const SizedBox(height: 16),
-                const Text(
-                  'PixPal',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 32,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.blue,
+                // Clickable Logo
+                Center(
+                  child: PixPalLogo(
+                    size: 100,
+                    onTap: () {
+                      // Add a fun animation or haptic feedback when logo is tapped
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('🐾 Welcome to PixPal! 🐾'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
                   ),
                 ),
-                const SizedBox(height: 8),
-                const Text(
-                  'Your AI Virtual Friend',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 16,
-                    color: Colors.grey,
-                  ),
-                ),
-                const SizedBox(height: 48),
+                const SizedBox(height: 32),
 
                 // Email Field
                 TextFormField(
@@ -142,15 +158,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
                 // Login Button
                 ElevatedButton(
-                  onPressed: authState.isAuthenticated ? null : _login,
+                  onPressed: (_isLoading || authState.isAuthenticated) ? null : _login,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: authState.isAuthenticated
-                      ? const CircularProgressIndicator()
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
                       : const Text(
                           'Login',
                           style: TextStyle(fontSize: 16),
@@ -173,26 +196,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
-
-                // Demo Login Button
-                OutlinedButton(
-                  onPressed: authState.isAuthenticated ? null : () async {
-                    _emailController.text = 'demo@example.com';
-                    _passwordController.text = 'demo123';
-                    await _login();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Login with Demo Account',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
               ],
             ),
           ),

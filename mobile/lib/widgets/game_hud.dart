@@ -6,11 +6,14 @@ class GameHud extends StatelessWidget {
   final int energy;
   final int? cooldownUntil;
 
+  final String characterName;
+
   const GameHud({
     super.key,
     required this.hp,
     required this.energy,
     this.cooldownUntil,
+    required this.characterName,
   });
 
   String _formatCooldown(int? timestamp) {

@@ -1,0 +1,238 @@
+import 'package:flutter/material.dart';
+import '../models/pet_state.dart';
+
+class PetStatusBar extends StatelessWidget {
+  final PetState petState;
+
+  const PetStatusBar({
+    super.key,
+    required this.petState,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [
+            Colors.blue.shade50,
+            Colors.purple.shade50,
+          ],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        border: Border(
+          bottom: BorderSide(
+            color: Colors.grey.shade300,
+            width: 1,
+          ),
+        ),
+      ),
+      child: Column(
+        children: [
+          // Status message
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.8),
+              borderRadius: BorderRadius.circular(16),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  petState.moodEmoji,
+                  style: const TextStyle(fontSize: 16),
+                ),
+                const SizedBox(width: 8),
+                Flexible(
+                  child: Text(
+                    petState.statusMessage,
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+
+          // Status bars
+          Row(
+            children: [
+              Expanded(
+                child: _StatusBar(
+                  icon: Icons.restaurant,
+                  label: "Hunger",
+                  value: petState.hunger,
+                  color: petState.isHungry ? Colors.red : Colors.orange,
+                  isLow: petState.isHungry,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatusBar(
+                  icon: Icons.bedtime,
+                  label: "Sleep",
+                  value: petState.sleep,
+                  color: petState.isTired ? Colors.red : Colors.blue,
+                  isLow: petState.isTired,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _StatusBar(
+                  icon: Icons.shower,
+                  label: "Hygiene",
+                  value: petState.hygiene,
+                  color: petState.isDirty ? Colors.red : Colors.cyan,
+                  isLow: petState.isDirty,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: _MoodBar(
+                  value: petState.mood,
+                ),
+              ),
+            ],
+          ),
+          
+          const SizedBox(height: 8),
+          
+          // Money
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            decoration: BoxDecoration(
+              color: Colors.yellow.shade100,
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.monetization_on, size: 16, color: Colors.green),
+                const SizedBox(width: 4),
+                Text(
+                  "${petState.money} coins",
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.green,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusBar extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final int value;
+  final Color color;
+  final bool isLow;
+
+  const _StatusBar({
+    required this.icon,
+    required this.label,
+    required this.value,
+    required this.color,
+    required this.isLow,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          children: [
+            Icon(icon, size: 12, color: color),
+            const SizedBox(width: 4),
+            Text(
+              label,
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: isLow ? Colors.red : Colors.grey.shade700,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        LinearProgressIndicator(
+          value: value / 100,
+          backgroundColor: Colors.grey.shade300,
+          valueColor: AlwaysStoppedAnimation<Color>(
+            isLow ? Colors.red : color,
+          ),
+          minHeight: 4,
+        ),
+        Text(
+          "$value%",
+          style: TextStyle(
+            fontSize: 8,
+            color: isLow ? Colors.red : Colors.grey.shade600,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _MoodBar extends StatelessWidget {
+  final int value; // -50 to +50
+
+  const _MoodBar({required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    final normalizedValue = (value + 50) / 100; // Convert to 0-1
+    final isPositive = value >= 0;
+    
+    return Column(
+      children: [
+        Row(
+          children: [
+            Icon(
+              isPositive ? Icons.sentiment_very_satisfied : Icons.sentiment_very_dissatisfied,
+              size: 12,
+              color: isPositive ? Colors.green : Colors.red,
+            ),
+            const SizedBox(width: 4),
+            const Text(
+              "Mood",
+              style: TextStyle(
+                fontSize: 10,
+                fontWeight: FontWeight.w500,
+                color: Colors.grey,
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 2),
+        LinearProgressIndicator(
+          value: normalizedValue,
+          backgroundColor: Colors.grey.shade300,
+          valueColor: AlwaysStoppedAnimation<Color>(
+            isPositive ? Colors.green : Colors.red,
+          ),
+          minHeight: 4,
+        ),
+        Text(
+          isPositive ? "+$value" : "$value",
+          style: TextStyle(
+            fontSize: 8,
+            color: isPositive ? Colors.green : Colors.red,
+          ),
+        ),
+      ],
+    );
+  }
+}

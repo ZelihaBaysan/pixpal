@@ -72,13 +72,9 @@ flutter pub get
 flutter run
 ```
 
-### 3. Demo Hesap
-- **Email:** `demo@example.com`
-- **Şifre:** `demo123`
-
 ## 📱 Kullanım
 
-1. **Kayıt/Giriş** - Demo hesap ile giriş yapın
+1. **Kayıt/Giriş** - Yeni hesap oluşturun veya mevcut hesabınızla giriş yapın
 2. **Karakter Oluştur** - İsim, kişilik ve stil seçin
 3. **Sohbet Et** - AI ile doğal konuşmalar yapın
 4. **Oyun Oyna** - Mini oyunlar ve aktiviteler

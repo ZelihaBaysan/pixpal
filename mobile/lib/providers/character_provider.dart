@@ -182,4 +182,4 @@ final aiJobProvider = StateNotifierProvider<AiJobNotifier, AiJobState>((ref) {
   return AiJobNotifier(api);
 });
 
-final apiClientProvider = Provider<ApiClient>((ref) => throw UnimplementedError('Provide ApiClient via override in your App scope'));
+// apiClientProvider already defined in api_client.dart

@@ -120,12 +120,8 @@ flutter run -d ios
 
 ## 📱 Mobile App Test
 
-### Demo Hesap
-- **Email:** `demo@example.com`
-- **Şifre:** `demo123`
-
 ### Test Senaryoları
-1. **Kayıt/Giriş:** Demo hesap ile giriş yapın
+1. **Kayıt/Giriş:** Yeni hesap oluşturun veya mevcut hesabınızla giriş yapın
 2. **Karakter Oluşturma:** Yeni karakter oluşturun
 3. **Sohbet:** Karakterinizle konuşun
 4. **Oyun:** Mini oyunları test edin

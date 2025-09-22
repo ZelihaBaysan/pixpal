@@ -26,14 +26,24 @@ class AIClient:
                     "character_id": character_id,
                     "persona": persona,
                     "messages": messages
-                }
+                },
+                timeout=30.0
             )
             response.raise_for_status()
             data = response.json()
-            return data["reply"]
+            return data.get("reply", "I'm here for you!")
+        except httpx.TimeoutException:
+            return "I'm taking a moment to think about your message. Please give me a second!"
+        except httpx.ConnectError:
+            return "I'm having trouble connecting right now, but I'm still here for you!"
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code == 503:
+                return "I'm currently busy processing other requests, but I'll be with you soon!"
+            return "I'm experiencing some technical difficulties, but I'm here for you!"
         except Exception as e:
             # Fallback response if AI service is unavailable
-            return f"I'm sorry, I'm having trouble responding right now. But I'm here for you, {messages[-1]['content'] if messages else 'friend'}!"
+            last_message = messages[-1]['content'] if messages else 'friend'
+            return f"I'm sorry, I'm having trouble responding right now. But I'm here for you, {last_message}!"
 
     async def generate_avatar(self, character_id: int, name: str, persona: str, style: str, prompt: Optional[str] = None) -> Dict[str, Any]:
         """Generate avatar images for a character"""

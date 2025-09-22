@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
+import '../widgets/pixpal_logo.dart';
 
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key});
@@ -16,6 +17,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   final _confirmPasswordController = TextEditingController();
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
+  bool _isLoading = false;
 
   @override
   void dispose() {
@@ -27,6 +29,10 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
+
+    setState(() {
+      _isLoading = true;
+    });
 
     try {
       await ref.read(authProvider.notifier).register(
@@ -45,12 +51,32 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       }
     } catch (e) {
       if (mounted) {
+        String errorMessage = 'Registration failed';
+        if (e.toString().contains('Connection timeout')) {
+          errorMessage = 'Connection timeout. Please check your internet connection and ensure the backend is running.';
+        } else if (e.toString().contains('Unable to connect')) {
+          errorMessage = 'Unable to connect to server. Please ensure the backend is running on http://10.0.2.2:8000';
+        } else if (e.toString().contains('409')) {
+          errorMessage = 'An account with this email already exists. Please try logging in instead.';
+        } else if (e.toString().contains('400')) {
+          errorMessage = 'Invalid email or password format. Please check your input.';
+        } else {
+          errorMessage = 'Registration failed: ${e.toString()}';
+        }
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Registration failed: $e'),
+            content: Text(errorMessage),
             backgroundColor: Colors.red,
+            duration: const Duration(seconds: 5),
           ),
         );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
       }
     }
   }
@@ -72,7 +98,23 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
+                
+                // Clickable Logo
+                Center(
+                  child: PixPalLogo(
+                    size: 80,
+                    onTap: () {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('🐾 Create your virtual friend! 🐾'),
+                          duration: Duration(seconds: 2),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+                const SizedBox(height: 24),
                 
                 // Title
                 const Text(
@@ -93,7 +135,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     color: Colors.grey,
                   ),
                 ),
-                const SizedBox(height: 48),
+                const SizedBox(height: 32),
 
                 // Email Field
                 TextFormField(
@@ -180,15 +222,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
                 // Register Button
                 ElevatedButton(
-                  onPressed: authState.isAuthenticated ? null : _register,
+                  onPressed: (_isLoading || authState.isAuthenticated) ? null : _register,
                   style: ElevatedButton.styleFrom(
                     padding: const EdgeInsets.symmetric(vertical: 16),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),
                     ),
                   ),
-                  child: authState.isAuthenticated
-                      ? const CircularProgressIndicator()
+                  child: _isLoading
+                      ? const SizedBox(
+                          height: 20,
+                          width: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          ),
+                        )
                       : const Text(
                           'Register',
                           style: TextStyle(fontSize: 16),
@@ -207,27 +256,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                   ),
                 ),
 
-                const SizedBox(height: 24),
-
-                // Demo Register Button
-                OutlinedButton(
-                  onPressed: authState.isAuthenticated ? null : () async {
-                    _emailController.text = 'demo@example.com';
-                    _passwordController.text = 'demo123';
-                    _confirmPasswordController.text = 'demo123';
-                    await _register();
-                  },
-                  style: OutlinedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                  ),
-                  child: const Text(
-                    'Register with Demo Account',
-                    style: TextStyle(fontSize: 16),
-                  ),
-                ),
               ],
             ),
           ),

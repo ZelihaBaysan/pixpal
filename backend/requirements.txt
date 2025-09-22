@@ -4,24 +4,35 @@ uvicorn[standard]==0.32.0
 
 # Database ve ORM
 sqlalchemy==2.0.38
-asyncpg==0.30.0  # PostgreSQL driver
-psycopg2-binary==2.9.10  # Alternatif driver
-alembic==1.14.1  # DB Migrations için
+asyncpg==0.30.0  # PostgreSQL async driver
+psycopg2-binary==2.9.10  # PostgreSQL sync driver (fallback)
+alembic==1.14.1  # Database migrations
 
-# Auth
-python-jose[cryptography]==3.3.0  # JWT token işlemleri
-passlib[bcrypt]==1.7.4  # Şifre hash'leme
+# Authentication & Security
+python-jose[cryptography]==3.3.0  # JWT token operations
+passlib[bcrypt]==1.7.4  # Password hashing
 bcrypt==4.2.1
 
-# Environment Variables
+# Environment & Configuration
 python-dotenv==1.0.1
 
-# AI Entegrasyonu için HTTP İstemcisi
+# HTTP Client for AI Services
 httpx==0.28.1
 
-# Diğer
+# Data Validation & Serialization
 pydantic==2.10.6
 pydantic-settings==2.8.0
+
+# Cache & Queue
 redis==5.0.8
 rq==1.16.2
+
+# Object Storage
 minio==7.2.7
+
+# Development & Testing (optional)
+pytest==8.0.0
+pytest-asyncio==0.23.0
+black==24.0.0
+flake8==7.0.0
+mypy==1.8.0

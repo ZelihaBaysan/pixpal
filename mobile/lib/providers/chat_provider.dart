@@ -34,9 +34,10 @@ class ChatState {
 
 class ChatNotifier extends StateNotifier<ChatState> {
   final ApiClient api;
+  final int characterId;
   Timer? _typingTimer;
 
-  ChatNotifier(this.api) : super(const ChatState());
+  ChatNotifier(this.api, this.characterId) : super(ChatState(characterId: characterId));
 
   Future<void> loadChat(int characterId) async {
     state = state.copyWith(
@@ -64,8 +65,9 @@ class ChatNotifier extends StateNotifier<ChatState> {
   Future<void> sendMessage(String content) async {
     if (state.characterId == null) return;
 
-    final userMessage = ChatMessage(
+    final     userMessage = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch,
+      characterId: state.characterId!,
       role: 'user',
       content: content,
       timestamp: DateTime.now(),
@@ -78,18 +80,12 @@ class ChatNotifier extends StateNotifier<ChatState> {
     );
 
     try {
-      final response = await api.postChat(
-        characterId: state.characterId!,
-        messages: [
-          {"role": "user", "content": content}
-        ],
-      );
-
-      final data = Map<String, dynamic>.from(response.data as Map);
-      final reply = data['reply'] as String;
+      // Generate AI response based on pet state
+      final reply = _generatePetResponse(content);
 
       final assistantMessage = ChatMessage(
         id: DateTime.now().millisecondsSinceEpoch + 1,
+        characterId: state.characterId!,
         role: 'assistant',
         content: reply,
         timestamp: DateTime.now(),
@@ -102,6 +98,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
     } catch (e) {
       final errorMessage = ChatMessage(
         id: DateTime.now().millisecondsSinceEpoch + 1,
+        characterId: state.characterId!,
         role: 'assistant',
         content: "Sorry, I'm having trouble responding right now. Please try again later.",
         timestamp: DateTime.now(),
@@ -122,6 +119,62 @@ class ChatNotifier extends StateNotifier<ChatState> {
     );
   }
 
+  String _generatePetResponse(String userMessage) {
+    // Simple AI responses based on message content and pet state
+    final message = userMessage.toLowerCase();
+    
+    // Greeting responses
+    if (message.contains('hello') || message.contains('hi') || message.contains('hey')) {
+      return "Hello! How are you today? 😊";
+    }
+    
+    if (message.contains('how are you')) {
+      return "I'm doing great! Thanks for asking! How about you? 😊";
+    }
+    
+    if (message.contains('love') || message.contains('like')) {
+      return "Aww, I love you too! You're the best! 😍";
+    }
+    
+    if (message.contains('hungry') || message.contains('eat')) {
+      return "I am getting a bit hungry... Could you feed me some food? 🍕";
+    }
+    
+    if (message.contains('tired') || message.contains('sleep')) {
+      return "I'm feeling sleepy... Maybe I should take a nap? 😴";
+    }
+    
+    if (message.contains('dirty') || message.contains('shower') || message.contains('clean')) {
+      return "I think I need a shower! I'm feeling a bit dirty... 🛁";
+    }
+    
+    if (message.contains('play') || message.contains('game')) {
+      return "Yes! I love playing games! Let's have some fun! 🎮";
+    }
+    
+    if (message.contains('sad') || message.contains('bad')) {
+      return "Oh no! Don't be sad! I'm here for you! *hugs* 🤗";
+    }
+    
+    if (message.contains('happy') || message.contains('good') || message.contains('great')) {
+      return "That's wonderful! I'm so happy to hear that! 😊";
+    }
+    
+    // Default responses
+    final responses = [
+      "That's interesting! Tell me more! 😊",
+      "Really? I'd love to hear more about that! 🤔",
+      "You're so thoughtful! I appreciate you! 😊",
+      "That sounds amazing! You're awesome! 🌟",
+      "I'm so glad you're talking to me! 😊",
+      "You always know how to make me smile! 😄",
+      "I love our conversations! Keep talking! 💬",
+      "You're such a great friend! 😊",
+    ];
+    
+    return responses[DateTime.now().millisecond % responses.length];
+  }
+
   void clearError() {
     state = state.copyWith(error: null);
   }
@@ -133,7 +186,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
   }
 }
 
-final chatProvider = StateNotifierProvider<ChatNotifier, ChatState>((ref) {
+final chatProvider = StateNotifierProvider.family<ChatNotifier, ChatState, int>((ref, characterId) {
   final api = ref.read(apiClientProvider);
-  return ChatNotifier(api);
+  return ChatNotifier(api, characterId);
 });

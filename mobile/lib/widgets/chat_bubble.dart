@@ -1,48 +1,37 @@
 import 'package:flutter/material.dart';
 import '../models/chat_message.dart';
+import '../models/pet_state.dart';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
   final bool isUser;
+  final PetState? petState;
 
   const ChatBubble({
     super.key,
     required this.message,
     required this.isUser,
+    this.petState,
   });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      margin: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
+      margin: const EdgeInsets.symmetric(vertical: 4),
       child: Row(
-        mainAxisAlignment:
-            isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
-        crossAxisAlignment: CrossAxisAlignment.end,
+        mainAxisAlignment: isUser ? MainAxisAlignment.end : MainAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (!isUser) ...[
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: Theme.of(context).primaryColor,
-              child: Icon(
-                Icons.person,
-                size: 16,
-                color: Colors.white,
-              ),
-            ),
-            const SizedBox(width: 8),
-          ],
+          if (!isUser) _buildPetAvatar(),
+          if (!isUser) const SizedBox(width: 8),
           Flexible(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               decoration: BoxDecoration(
-                color: isUser
+                color: isUser 
                     ? Theme.of(context).primaryColor
                     : Colors.grey.shade200,
-                borderRadius: BorderRadius.circular(18).copyWith(
-                  bottomLeft: isUser ? const Radius.circular(18) : const Radius.circular(4),
-                  bottomRight: isUser ? const Radius.circular(4) : const Radius.circular(18),
-                ),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,19 +57,60 @@ class ChatBubble extends StatelessWidget {
               ),
             ),
           ),
-          if (isUser) ...[
-            const SizedBox(width: 8),
-            CircleAvatar(
-              radius: 16,
-              backgroundColor: Colors.grey.shade400,
-              child: Icon(
-                Icons.person,
-                size: 16,
-                color: Colors.white,
-              ),
-            ),
-          ],
+          if (isUser) const SizedBox(width: 8),
+          if (isUser) _buildUserAvatar(),
         ],
+      ),
+    );
+  }
+
+  Widget _buildPetAvatar() {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: petState?.isHappy == true 
+            ? Colors.green.shade100
+            : petState?.isSad == true 
+                ? Colors.red.shade100 
+                : Colors.blue.shade100,
+        border: Border.all(
+          color: petState?.isHappy == true 
+              ? Colors.green
+              : petState?.isSad == true 
+                  ? Colors.red 
+                  : Colors.grey,
+          width: 2,
+        ),
+      ),
+      child: Center(
+        child: Text(
+          petState?.moodEmoji ?? "😊",
+          style: const TextStyle(fontSize: 20),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildUserAvatar() {
+    return Container(
+      width: 40,
+      height: 40,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: Colors.blue.withOpacity(0.1),
+        border: Border.all(
+          color: Colors.blue,
+          width: 2,
+        ),
+      ),
+      child: const Center(
+        child: Icon(
+          Icons.person,
+          color: Colors.blue,
+          size: 20,
+        ),
       ),
     );
   }
@@ -89,14 +119,14 @@ class ChatBubble extends StatelessWidget {
     final now = DateTime.now();
     final difference = now.difference(timestamp);
 
-    if (difference.inDays > 0) {
-      return '${difference.inDays}d ago';
-    } else if (difference.inHours > 0) {
-      return '${difference.inHours}h ago';
-    } else if (difference.inMinutes > 0) {
-      return '${difference.inMinutes}m ago';
+    if (difference.inMinutes < 1) {
+      return "now";
+    } else if (difference.inHours < 1) {
+      return "${difference.inMinutes}m";
+    } else if (difference.inDays < 1) {
+      return "${difference.inHours}h";
     } else {
-      return 'now';
+      return "${difference.inDays}d";
     }
   }
 }

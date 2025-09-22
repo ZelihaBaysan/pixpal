@@ -41,8 +41,8 @@ def load_llama_model():
     try:
         logger.info("Loading LLaMA 3 8B model...")
         
-        # Model configuration - using a smaller, more efficient model for demo
-        model_name = "microsoft/DialoGPT-medium"  # Smaller model for demo, replace with LLaMA in production
+        # Model configuration - using a smaller, more efficient model for development
+        model_name = "microsoft/DialoGPT-medium"  # Smaller model for development, replace with LLaMA in production
         
         # Load tokenizer
         tokenizer = AutoTokenizer.from_pretrained(model_name)
@@ -126,6 +126,22 @@ async def startup_event():
         load_llama_model()
     except Exception as e:
         logger.error(f"Failed to load model on startup: {e}")
+
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Clean up resources on shutdown"""
+    global tokenizer, model
+    try:
+        if model is not None:
+            del model
+        if tokenizer is not None:
+            del tokenizer
+        # Clear GPU cache if available
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        logger.info("Model resources cleaned up successfully")
+    except Exception as e:
+        logger.error(f"Error during cleanup: {e}")
 
 @app.get("/health", response_model=HealthResponse)
 async def health_check():

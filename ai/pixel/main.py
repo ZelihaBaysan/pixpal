@@ -116,6 +116,20 @@ async def startup_event():
     except Exception as e:
         logger.error(f"Failed to load model on startup: {e}")
 
+@app.on_event("shutdown")
+async def shutdown_event():
+    """Clean up resources on shutdown"""
+    global pixel_pipe
+    try:
+        if pixel_pipe is not None:
+            del pixel_pipe
+        # Clear GPU cache if available
+        if torch.cuda.is_available():
+            torch.cuda.empty_cache()
+        logger.info("Pixel art model resources cleaned up successfully")
+    except Exception as e:
+        logger.error(f"Error during cleanup: {e}")
+
 @app.get("/health", response_model=HealthResponse)
 async def health_check():
     return HealthResponse(status="ok", model_loaded=pixel_pipe is not None)

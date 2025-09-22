@@ -1,4 +1,5 @@
 import secrets
+from typing import List
 from pydantic_settings import BaseSettings
 from pydantic import Field, field_validator
 
@@ -24,7 +25,7 @@ class Settings(BaseSettings):
     pixel_url: str = Field(default="http://localhost:8003", alias="PIXEL_URL")
 
     # CORS Settings
-    cors_origins: str = Field(default="http://localhost:3000,http://localhost:8080", alias="CORS_ORIGINS")
+    cors_origins: List[str] = Field(default=["http://localhost:3000", "http://localhost:8080"], alias="CORS_ORIGINS")
     cors_credentials: bool = Field(default=True, alias="CORS_CREDENTIALS")
 
     @field_validator("jwt_secret", mode="before")
@@ -36,7 +37,8 @@ class Settings(BaseSettings):
             app_env = getattr(cls, 'app_env', 'local')
             if app_env == "local":
                 return "devsecret"  # Allow dev secret for local development
-            return secrets.token_urlsafe(32)
+            # Production: Generate secure secret
+            return secrets.token_urlsafe(64)
         return v
 
     @field_validator("cors_origins", mode="before")
@@ -45,6 +47,8 @@ class Settings(BaseSettings):
         """Parse comma-separated CORS origins"""
         if isinstance(v, str):
             return [origin.strip() for origin in v.split(",") if origin.strip()]
+        elif isinstance(v, list):
+            return v
         return v
 
     @property

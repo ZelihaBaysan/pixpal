@@ -1,3 +1,4 @@
+from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -8,16 +9,57 @@ from app.routers import chat as chat_router
 from app.routers import games as games_router
 from app.routers import store as store_router
 from app.routers import storage as storage_router
-from app import settings
+from app.config import settings
 from app.database import engine
 from app.models import Base
+from app.utils.exceptions import register_exception_handlers
 
 
-app = FastAPI(title="PixPal Backend", version="0.1.0")
+app = FastAPI(
+    title="PixPal Backend API",
+    version="0.1.0",
+    description="""
+    ## PixPal - AI Destekli Sanal Arkadaş Uygulaması
+    
+    PixPal, kullanıcıların AI destekli sanal karakterler oluşturabileceği, onlarla sohbet edebileceği ve mini oyunlar oynayabileceği modern bir mobil uygulamadır.
+    
+    ### Özellikler
+    * **AI Destekli Karakterler**: LLaMA tabanlı chatbot ile doğal konuşma
+    * **Avatar Üretimi**: Stable Diffusion ile özel karakter görselleri
+    * **Pixel Art**: Retro tarzda oyun sprite'ları
+    * **Yaşam Simülasyonu**: HP ve Energy sistemi
+    * **Mini Oyunlar**: Karakterinizle etkileşimli aktiviteler
+    
+    ### Authentication
+    Bu API JWT token tabanlı authentication kullanır. Token'ı `Authorization: Bearer <token>` header'ında gönderin.
+    """,
+    contact={
+        "name": "PixPal Development Team",
+        "url": "https://github.com/yourusername/pixpal",
+        "email": "support@pixpal.com",
+    },
+    license_info={
+        "name": "MIT License",
+        "url": "https://opensource.org/licenses/MIT",
+    },
+    servers=[
+        {
+            "url": "http://localhost:8000",
+            "description": "Development server"
+        },
+        {
+            "url": "https://api.pixpal.com",
+            "description": "Production server"
+        },
+    ],
+)
+
+# Register exception handlers
+register_exception_handlers(app)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins if settings.is_production else ["*"],
+    allow_origins=settings.cors_origins if settings.is_production else ["http://localhost:3000", "http://localhost:8080", "http://10.0.2.2:8000"],
     allow_credentials=settings.cors_credentials,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
@@ -26,7 +68,50 @@ app.add_middleware(
 
 @app.get("/health")
 async def health_check():
-    return {"status": "ok", "env": settings.app_env}
+    """Comprehensive health check endpoint"""
+    from app.utils.logging import logger
+    from app.database import engine
+    
+    health_status = {
+        "status": "ok",
+        "env": settings.app_env,
+        "timestamp": datetime.utcnow().isoformat(),
+        "services": {}
+    }
+    
+    # Check database connection
+    try:
+        async with engine.begin() as conn:
+            await conn.execute("SELECT 1")
+        health_status["services"]["database"] = "healthy"
+    except Exception as e:
+        health_status["services"]["database"] = "unhealthy"
+        health_status["status"] = "degraded"
+        logger.error("Database health check failed", error=str(e))
+    
+    # Check AI services
+    ai_services = {
+        "chatbot": settings.chatbot_url,
+        "avatar": settings.avatar_url,
+        "pixel": settings.pixel_url
+    }
+    
+    for service_name, service_url in ai_services.items():
+        try:
+            import httpx
+            async with httpx.AsyncClient(timeout=5.0) as client:
+                response = await client.get(f"{service_url}/health")
+                if response.status_code == 200:
+                    health_status["services"][service_name] = "healthy"
+                else:
+                    health_status["services"][service_name] = "unhealthy"
+                    health_status["status"] = "degraded"
+        except Exception as e:
+            health_status["services"][service_name] = "unavailable"
+            health_status["status"] = "degraded"
+            logger.warning(f"AI service {service_name} health check failed", error=str(e))
+    
+    return health_status
 
 
 # Routers

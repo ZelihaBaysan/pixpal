@@ -1,8 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../models/game_state.dart';
-import '../games/shower_game.dart';
-import '../games/hunting_game.dart';
+// Games removed for now - will add back later
 
 // Game types enum
 enum GameType { shower, hunting }
@@ -88,15 +87,11 @@ class MiniGameNotifier extends StateNotifier<MiniGameState> {
     );
   }
 
-  // Helper method to get game instance
-  dynamic getGameInstance(GameType gameType) {
-    switch (gameType) {
-      case GameType.shower:
-        return ShowerGame();
-      case GameType.hunting:
-        return HuntingGame();
-    }
-  }
+      // Helper method to get game instance
+      dynamic getGameInstance(GameType gameType) {
+        // Games temporarily removed
+        throw UnimplementedError('Games not available yet');
+      }
 
   // Helper method to process game result
   GameResult processGameResult(dynamic gameInstance, GameType gameType) {
@@ -177,11 +172,11 @@ final gameProvider = StateNotifierProvider.family<CharacterGameNotifier, AsyncVa
   return CharacterGameNotifier(api, characterId);
 });
 
-// Individual game providers for easy access
-final showerGameProvider = Provider<ShowerGame>((ref) {
-  return ShowerGame();
-});
+// Individual game providers for easy access - temporarily disabled
+// final showerGameProvider = Provider<SimpleShowerGame>((ref) {
+//   return SimpleShowerGame();
+// });
 
-final huntingGameProvider = Provider<HuntingGame>((ref) {
-  return HuntingGame();
-});
+// final huntingGameProvider = Provider<SimpleHuntingGame>((ref) {
+//   return SimpleHuntingGame();
+// });

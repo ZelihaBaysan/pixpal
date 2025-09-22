@@ -1,17 +1,17 @@
 import 'package:flutter/material.dart';
 
 class PixPalTheme {
-  // Pixel art inspired color palette - soft and friendly
-  static const Color primaryColor = Color(0xFF6B73FF); // Soft purple-blue
-  static const Color secondaryColor = Color(0xFF9B59B6); // Soft purple
-  static const Color accentColor = Color(0xFF2ECC71); // Soft green
-  static const Color warningColor = Color(0xFFF39C12); // Soft orange
+  // Color Hunt palette - warm and friendly colors
+  static const Color primaryColor = Color(0xFFF08787); // Soft Pink
+  static const Color secondaryColor = Color(0xFFFFC7A7); // Peach
+  static const Color accentColor = Color(0xFFFEE2AD); // Light Yellow
+  static const Color warningColor = Color(0xFFF8FAB4); // Pale Yellow
   static const Color errorColor = Color(0xFFE74C3C); // Soft red
   
   // Background colors
-  static const Color backgroundColor = Color(0xFFF8F9FA); // Very light gray
+  static const Color backgroundColor = Color(0xFFF8FAB4); // Pale Yellow background
   static const Color surfaceColor = Color(0xFFFFFFFF); // Pure white
-  static const Color cardColor = Color(0xFFF1F3F4); // Light gray
+  static const Color cardColor = Color(0xFFFEE2AD); // Light Yellow cards
   
   // Text colors
   static const Color textPrimary = Color(0xFF2C3E50); // Dark blue-gray
@@ -19,15 +19,15 @@ class PixPalTheme {
   static const Color textLight = Color(0xFFBDC3C7); // Light gray
   
   // Game specific colors
-  static const Color hpColor = Color(0xFFE74C3C); // Health red
-  static const Color energyColor = Color(0xFFF39C12); // Energy orange
-  static const Color gameBackground = Color(0xFF2ECC71); // Game green
+  static const Color hpColor = Color(0xFFF08787); // Health pink
+  static const Color energyColor = Color(0xFFFFC7A7); // Energy peach
+  static const Color gameBackground = Color(0xFFFEE2AD); // Game yellow
   
   // Character persona colors
-  static const Color friendlyColor = Color(0xFF2ECC71); // Green
-  static const Color playfulColor = Color(0xFFE74C3C); // Red
-  static const Color caringColor = Color(0xFF3498DB); // Blue
-  static const Color energeticColor = Color(0xFFF39C12); // Orange
+  static const Color friendlyColor = Color(0xFFFEE2AD); // Light Yellow
+  static const Color playfulColor = Color(0xFFF08787); // Soft Pink
+  static const Color caringColor = Color(0xFFFFC7A7); // Peach
+  static const Color energeticColor = Color(0xFFF8FAB4); // Pale Yellow
 
   static ThemeData get lightTheme {
     return ThemeData(
@@ -56,7 +56,7 @@ class PixPalTheme {
       ),
       
       // Card theme
-      cardTheme: CardTheme(
+      cardTheme: CardThemeData(
         color: cardColor,
         elevation: 2,
         shape: RoundedRectangleBorder(
@@ -209,7 +209,15 @@ class PixPalTheme {
     return const LinearGradient(
       begin: Alignment.topCenter,
       end: Alignment.bottomCenter,
-      colors: [gameBackground, Color(0xFF27AE60)],
+      colors: [accentColor, warningColor],
+    );
+  }
+  
+  static LinearGradient get warmGradient {
+    return const LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: [primaryColor, accentColor, warningColor],
     );
   }
   

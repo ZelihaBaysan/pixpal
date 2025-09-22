@@ -4,6 +4,10 @@ class Character {
   final String persona;
   final String style;
   final DateTime createdAt;
+  final String? avatarUrl;
+  final List<String>? expressionUrls;
+  final String? spriteSheetUrl;
+  final Map<String, dynamic>? spriteMeta;
 
   const Character({
     required this.id,
@@ -11,6 +15,10 @@ class Character {
     required this.persona,
     required this.style,
     required this.createdAt,
+    this.avatarUrl,
+    this.expressionUrls,
+    this.spriteSheetUrl,
+    this.spriteMeta,
   });
 
   factory Character.fromJson(Map<String, dynamic> json) {
@@ -20,6 +28,10 @@ class Character {
       persona: json['persona'] as String,
       style: json['style'] as String,
       createdAt: DateTime.parse(json['created_at'] as String),
+      avatarUrl: json['avatar_url'] as String?,
+      expressionUrls: (json['expression_urls'] as List?)?.map((e) => e as String).toList(),
+      spriteSheetUrl: json['sprite_sheet_url'] as String?,
+      spriteMeta: json['sprite_meta'] as Map<String, dynamic>?,
     );
   }
 
@@ -30,6 +42,10 @@ class Character {
       'persona': persona,
       'style': style,
       'created_at': createdAt.toIso8601String(),
+      'avatar_url': avatarUrl,
+      'expression_urls': expressionUrls,
+      'sprite_sheet_url': spriteSheetUrl,
+      'sprite_meta': spriteMeta,
     };
   }
 
@@ -39,6 +55,10 @@ class Character {
     String? persona,
     String? style,
     DateTime? createdAt,
+    String? avatarUrl,
+    List<String>? expressionUrls,
+    String? spriteSheetUrl,
+    Map<String, dynamic>? spriteMeta,
   }) {
     return Character(
       id: id ?? this.id,
@@ -46,6 +66,10 @@ class Character {
       persona: persona ?? this.persona,
       style: style ?? this.style,
       createdAt: createdAt ?? this.createdAt,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      expressionUrls: expressionUrls ?? this.expressionUrls,
+      spriteSheetUrl: spriteSheetUrl ?? this.spriteSheetUrl,
+      spriteMeta: spriteMeta ?? this.spriteMeta,
     );
   }
 

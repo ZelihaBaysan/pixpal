@@ -50,7 +50,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
       // For now, we'll simulate a purchase
       await ref.read(apiClientProvider).verifyPurchase(
         platform: 'android', // Would be dynamic in real app
-        receipt: 'demo_receipt_${DateTime.now().millisecondsSinceEpoch}',
+        receipt: 'receipt_${DateTime.now().millisecondsSinceEpoch}',
         itemId: item.id,
       );
 

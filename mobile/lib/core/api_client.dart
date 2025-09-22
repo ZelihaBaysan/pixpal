@@ -1,19 +1,48 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+/// Provider for API client
+/// This provider must be overridden with a proper implementation
+final apiClientProvider = Provider<ApiClient>((ref) {
+  throw UnimplementedError('ApiClient provider must be overridden');
+});
+
+/// API client for PixPal backend communication
+/// 
+/// This class handles all HTTP communication with the PixPal backend API.
+/// 
+/// Features:
+/// - JWT authentication
+/// - Automatic error handling
+/// - Timeout management
+/// - Request/response logging
 class ApiClient {
   final Dio dio;
 
+  /// Creates an ApiClient instance
+  /// 
+  /// [dio] - Dio HTTP client instance
   ApiClient(this.dio);
 
   void addAuthInterceptor({required void Function() onUnauthorized}) {
     dio.interceptors.clear();
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {
+        // Add timeout to all requests
+        options.connectTimeout = const Duration(seconds: 30);
+        options.receiveTimeout = const Duration(seconds: 30);
         handler.next(options);
       },
       onError: (e, handler) {
         if (e.response?.statusCode == 401) {
           onUnauthorized();
+        }
+        // Add better error handling
+        if (e.type == DioExceptionType.connectionTimeout ||
+            e.type == DioExceptionType.receiveTimeout) {
+          e.error = 'Connection timeout. Please check your internet connection.';
+        } else if (e.type == DioExceptionType.connectionError) {
+          e.error = 'Unable to connect to server. Please try again later.';
         }
         handler.next(e);
       },

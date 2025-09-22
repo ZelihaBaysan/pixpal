@@ -4,9 +4,11 @@ import '../providers/auth_provider.dart';
 import '../providers/character_provider.dart';
 import '../models/character.dart';
 import '../widgets/character_card.dart';
+import '../widgets/pixpal_logo.dart';
 import 'character_create_screen.dart';
-import 'chat_screen.dart';
-import 'game_screen.dart';
+import 'chat_room_screen.dart';
+import 'bedroom_screen.dart';
+import 'kitchen_screen.dart';
 import 'store_screen.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
@@ -18,6 +20,7 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _currentIndex = 0;
+  Character? _selectedCharacter;
 
   final List<Widget> _screens = [
     const _DashboardTab(),
@@ -33,7 +36,22 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('PixPal'),
+        title: Row(
+          children: [
+            PixPalLogoSmall(
+              onTap: () {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('🐾 PixPal - Your AI Virtual Friend! 🐾'),
+                    duration: Duration(seconds: 2),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 8),
+            const Text('PixPal'),
+          ],
+        ),
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         actions: [
           IconButton(
@@ -166,8 +184,8 @@ class _DashboardTab extends ConsumerWidget {
                 },
               ),
               _QuickActionCard(
-                icon: Icons.games,
-                title: 'Play Game',
+                icon: Icons.home,
+                title: 'Pet Rooms',
                 onTap: () {
                   // Navigate to game tab
                   final homeState = context.findAncestorStateOfType<_HomeScreenState>();
@@ -312,12 +330,174 @@ class _GameTab extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    return const Center(
-      child: Text(
-        'Select a character to start playing!',
-        style: TextStyle(
-          fontSize: 16,
-          color: Colors.grey,
+    final homeState = context.findAncestorStateOfType<_HomeScreenState>();
+    final selectedCharacter = homeState?._selectedCharacter;
+
+    if (selectedCharacter == null) {
+      return const Center(
+        child: Text(
+          'Select a character to enter pet rooms!',
+          style: TextStyle(
+            fontSize: 16,
+            color: Colors.grey,
+          ),
+        ),
+      );
+    }
+
+    return Padding(
+      padding: const EdgeInsets.all(16.0),
+      child: Column(
+        children: [
+          // Selected character info
+          Card(
+            child: Padding(
+              padding: const EdgeInsets.all(16.0),
+              child: Row(
+                children: [
+                  CircleAvatar(
+                    radius: 30,
+                    backgroundColor: Colors.blue.shade100,
+                    child: const Icon(Icons.pets, size: 30),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          selectedCharacter.name,
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        Text(
+                          selectedCharacter.personaDescription,
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+
+          // Room buttons
+          Expanded(
+            child: GridView.count(
+              crossAxisCount: 2,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              children: [
+                _RoomCard(
+                  icon: Icons.chat,
+                  title: "Chat Room",
+                  subtitle: "Talk with your pet",
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => ChatRoomScreen(character: selectedCharacter),
+                      ),
+                    );
+                  },
+                ),
+                _RoomCard(
+                  icon: Icons.bed,
+                  title: "Bedroom",
+                  subtitle: "Sleep and rest",
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => BedroomScreen(character: selectedCharacter),
+                      ),
+                    );
+                  },
+                ),
+                _RoomCard(
+                  icon: Icons.kitchen,
+                  title: "Kitchen",
+                  subtitle: "Cook and eat",
+                  onTap: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => KitchenScreen(character: selectedCharacter),
+                      ),
+                    );
+                  },
+                ),
+                _RoomCard(
+                  icon: Icons.bathroom,
+                  title: "Bathroom",
+                  subtitle: "Shower and clean",
+                  onTap: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Bathroom coming soon!')),
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _RoomCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _RoomCard({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(12),
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(icon, size: 48, color: Theme.of(context).primaryColor),
+              const SizedBox(height: 8),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
+                ),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 4),
+              Text(
+                subtitle,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: Colors.grey,
+                ),
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
         ),
       ),
     );

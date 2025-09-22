@@ -5,6 +5,7 @@ import '../providers/chat_provider.dart';
 import '../models/character.dart';
 import '../widgets/pet_status_bar.dart';
 import '../widgets/chat_bubble.dart';
+import '../theme/pix_pal_theme.dart';
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
   final Character character;
@@ -93,10 +94,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                 height: 40,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: Colors.blue.shade100,
+                  color: PixPalTheme.warningColor.withOpacity(0.2),
                   border: Border.all(
-                    color: petState.isHappy ? Colors.green : 
-                           petState.isSad ? Colors.red : Colors.grey,
+                    color: petState.isHappy ? PixPalTheme.accentColor : 
+                           petState.isSad ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
                     width: 2,
                   ),
                 ),
@@ -133,8 +134,8 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
                       petState.moodDescription,
                       style: TextStyle(
                         fontSize: 12,
-                        color: petState.isHappy ? Colors.green :
-                               petState.isSad ? Colors.red : Colors.grey,
+                        color: petState.isHappy ? PixPalTheme.accentColor :
+                               petState.isSad ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
                       ),
                     ),
                     loading: () => const Text(
@@ -169,10 +170,10 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             loading: () => const LinearProgressIndicator(),
             error: (_, __) => Container(
               padding: const EdgeInsets.all(8),
-              color: Colors.red.shade100,
+              color: PixPalTheme.errorColor.withOpacity(0.1),
               child: const Text(
                 "Error loading pet status",
-                style: TextStyle(color: Colors.red),
+                style: TextStyle(color: PixPalTheme.errorColor),
               ),
             ),
           ),
@@ -199,13 +200,7 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: Theme.of(context).cardColor,
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(0.1),
-                  blurRadius: 4,
-                  offset: const Offset(0, -2),
-                ),
-              ],
+              boxShadow: PixPalTheme.softShadow,
             ),
             child: Row(
               children: [

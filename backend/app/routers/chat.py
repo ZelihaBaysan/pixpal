@@ -7,7 +7,7 @@ from app.database import get_db
 from app.models import ChatMessage as ChatMessageModel, Character, User
 from app.schemas import ChatMessage, ChatRequest, ChatResponse
 from app.services.ai.ai_client import AIClient
-from app.utils import get_current_user_token
+from app.utils.auth import get_current_user_token
 
 
 router = APIRouter()

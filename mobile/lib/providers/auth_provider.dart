@@ -12,7 +12,11 @@ class AuthState {
 
 class AuthNotifier extends StateNotifier<AuthState> {
   final ApiClient api;
-  AuthNotifier(this.api) : super(const AuthState());
+  AuthNotifier(this.api) : super(const AuthState()) {
+    api.addAuthInterceptor(onUnauthorized: () {
+      logout();
+    });
+  }
 
   Future<void> register(String email, String password) async {
     final res = await api.register(email: email, password: password);

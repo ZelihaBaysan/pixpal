@@ -2,7 +2,7 @@ from fastapi import APIRouter, Depends
 
 from app.schemas import PresignRequest, PresignResponse
 from app.services.storage.minio_service import MinioService
-from app.utils import get_current_user_token
+from app.utils.auth import get_current_user_token
 
 
 router = APIRouter()

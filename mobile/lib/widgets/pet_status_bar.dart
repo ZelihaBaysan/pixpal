@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/pet_state.dart';
+import 'package:pix_pal/pix_pal.dart';
 
 class PetStatusBar extends StatelessWidget {
   final PetState petState;
@@ -16,15 +17,15 @@ class PetStatusBar extends StatelessWidget {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            Colors.blue.shade50,
-            Colors.purple.shade50,
+            PixPalTheme.warningColor.withOpacity(0.15),
+            PixPalTheme.accentColor.withOpacity(0.15),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         border: Border(
           bottom: BorderSide(
-            color: Colors.grey.shade300,
+            color: PixPalTheme.textLight,
             width: 1,
           ),
         ),
@@ -68,7 +69,7 @@ class PetStatusBar extends StatelessWidget {
                   icon: Icons.restaurant,
                   label: "Hunger",
                   value: petState.hunger,
-                  color: petState.isHungry ? Colors.red : Colors.orange,
+                  color: petState.isHungry ? PixPalTheme.errorColor : PixPalTheme.secondaryColor,
                   isLow: petState.isHungry,
                 ),
               ),
@@ -78,7 +79,7 @@ class PetStatusBar extends StatelessWidget {
                   icon: Icons.bedtime,
                   label: "Sleep",
                   value: petState.sleep,
-                  color: petState.isTired ? Colors.red : Colors.blue,
+                  color: petState.isTired ? PixPalTheme.errorColor : PixPalTheme.warningColor,
                   isLow: petState.isTired,
                 ),
               ),
@@ -88,7 +89,7 @@ class PetStatusBar extends StatelessWidget {
                   icon: Icons.shower,
                   label: "Hygiene",
                   value: petState.hygiene,
-                  color: petState.isDirty ? Colors.red : Colors.cyan,
+                  color: petState.isDirty ? PixPalTheme.errorColor : PixPalTheme.accentColor,
                   isLow: petState.isDirty,
                 ),
               ),
@@ -107,20 +108,20 @@ class PetStatusBar extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
             decoration: BoxDecoration(
-              color: Colors.yellow.shade100,
+              color: PixPalTheme.secondaryColor.withOpacity(0.3),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.monetization_on, size: 16, color: Colors.green),
+                const Icon(Icons.monetization_on, size: 16, color: PixPalTheme.accentColor),
                 const SizedBox(width: 4),
                 Text(
                   "${petState.money} coins",
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,
-                    color: Colors.green,
+                    color: PixPalTheme.accentColor,
                   ),
                 ),
               ],
@@ -160,7 +161,7 @@ class _StatusBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
-                color: isLow ? Colors.red : Colors.grey.shade700,
+                color: isLow ? PixPalTheme.errorColor : PixPalTheme.textPrimary,
               ),
             ),
           ],
@@ -168,9 +169,9 @@ class _StatusBar extends StatelessWidget {
         const SizedBox(height: 2),
         LinearProgressIndicator(
           value: value / 100,
-          backgroundColor: Colors.grey.shade300,
+          backgroundColor: PixPalTheme.textLight,
           valueColor: AlwaysStoppedAnimation<Color>(
-            isLow ? Colors.red : color,
+            isLow ? PixPalTheme.errorColor : color,
           ),
           minHeight: 4,
         ),
@@ -178,7 +179,7 @@ class _StatusBar extends StatelessWidget {
           "$value%",
           style: TextStyle(
             fontSize: 8,
-            color: isLow ? Colors.red : Colors.grey.shade600,
+            color: isLow ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
           ),
         ),
       ],
@@ -203,7 +204,7 @@ class _MoodBar extends StatelessWidget {
             Icon(
               isPositive ? Icons.sentiment_very_satisfied : Icons.sentiment_very_dissatisfied,
               size: 12,
-              color: isPositive ? Colors.green : Colors.red,
+              color: isPositive ? PixPalTheme.accentColor : PixPalTheme.errorColor,
             ),
             const SizedBox(width: 4),
             const Text(
@@ -211,7 +212,7 @@ class _MoodBar extends StatelessWidget {
               style: TextStyle(
                 fontSize: 10,
                 fontWeight: FontWeight.w500,
-                color: Colors.grey,
+                color: PixPalTheme.textSecondary,
               ),
             ),
           ],
@@ -219,9 +220,9 @@ class _MoodBar extends StatelessWidget {
         const SizedBox(height: 2),
         LinearProgressIndicator(
           value: normalizedValue,
-          backgroundColor: Colors.grey.shade300,
+          backgroundColor: PixPalTheme.textLight,
           valueColor: AlwaysStoppedAnimation<Color>(
-            isPositive ? Colors.green : Colors.red,
+            isPositive ? PixPalTheme.accentColor : PixPalTheme.errorColor,
           ),
           minHeight: 4,
         ),
@@ -229,7 +230,7 @@ class _MoodBar extends StatelessWidget {
           isPositive ? "+$value" : "$value",
           style: TextStyle(
             fontSize: 8,
-            color: isPositive ? Colors.green : Colors.red,
+            color: isPositive ? PixPalTheme.accentColor : PixPalTheme.errorColor,
           ),
         ),
       ],

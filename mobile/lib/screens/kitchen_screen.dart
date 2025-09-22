@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../theme/pixpal_theme.dart';
 import '../providers/pet_provider.dart';
 import '../models/character.dart';
 import '../models/pet_state.dart';
@@ -154,8 +155,8 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.orange.shade100,
-            Colors.yellow.shade100,
+            PixPalTheme.secondaryColor.withOpacity(0.3),
+            PixPalTheme.accentColor.withOpacity(0.2),
           ],
         ),
       ),
@@ -192,9 +193,9 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
                 width: 100,
                 height: 120,
                 decoration: BoxDecoration(
-                  color: Colors.grey.shade300,
+                  color: PixPalTheme.surfaceColor,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.grey.shade600, width: 2),
+                  border: Border.all(color: PixPalTheme.textLight, width: 2),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.3),
@@ -203,15 +204,15 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
                     ),
                   ],
                 ),
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.kitchen, size: 32, color: Colors.grey),
-                      Text(
+                      Icon(Icons.kitchen, size: 32, color: PixPalTheme.textSecondary),
+                      const Text(
                         "Fridge",
                         style: TextStyle(
-                          color: Colors.grey,
+                          color: PixPalTheme.textSecondary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -234,8 +235,8 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
                 icon: const Icon(Icons.restaurant),
                 label: Text("Feed Pet (${petState.hunger}%)"),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.orange,
-                  foregroundColor: Colors.white,
+                  backgroundColor: PixPalTheme.secondaryColor,
+                  foregroundColor: Colors.black,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 24,
                     vertical: 12,
@@ -275,15 +276,15 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: petState.hunger / 100,
-                    backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.orange),
+                    backgroundColor: PixPalTheme.textLight,
+                    valueColor: AlwaysStoppedAnimation<Color>(PixPalTheme.secondaryColor),
                   ),
                   if (petState.hunger < 30)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
                         "⚠️ Pet is hungry!",
-                        style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: PixPalTheme.errorColor, fontWeight: FontWeight.bold),
                       ),
                     ),
                 ],
@@ -306,10 +307,10 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.orange.shade300,
+              color: PixPalTheme.secondaryColor.withOpacity(0.6),
               border: Border.all(
-                color: petState.isHappy ? Colors.green : 
-                       petState.isSad ? Colors.red : Colors.grey,
+                color: petState.isHappy ? PixPalTheme.accentColor : 
+                       petState.isSad ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
                 width: 3,
               ),
               boxShadow: [

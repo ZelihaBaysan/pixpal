@@ -1,6 +1,7 @@
 from datetime import datetime
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from sqlalchemy import text
 
 from app.routers import ai_jobs as ai_jobs_router
 from app.routers import auth as auth_router
@@ -82,34 +83,39 @@ async def health_check():
     # Check database connection
     try:
         async with engine.begin() as conn:
-            await conn.execute("SELECT 1")
+            await conn.execute(text("SELECT 1"))
         health_status["services"]["database"] = "healthy"
     except Exception as e:
         health_status["services"]["database"] = "unhealthy"
         health_status["status"] = "degraded"
         logger.error("Database health check failed", error=str(e))
     
-    # Check AI services
+    # Check AI services (skip degrading status in non-production)
     ai_services = {
         "chatbot": settings.chatbot_url,
         "avatar": settings.avatar_url,
-        "pixel": settings.pixel_url
+        "pixel": settings.pixel_url,
     }
-    
-    for service_name, service_url in ai_services.items():
-        try:
-            import httpx
-            async with httpx.AsyncClient(timeout=5.0) as client:
-                response = await client.get(f"{service_url}/health")
-                if response.status_code == 200:
-                    health_status["services"][service_name] = "healthy"
-                else:
-                    health_status["services"][service_name] = "unhealthy"
-                    health_status["status"] = "degraded"
-        except Exception as e:
-            health_status["services"][service_name] = "unavailable"
-            health_status["status"] = "degraded"
-            logger.warning(f"AI service {service_name} health check failed", error=str(e))
+
+    if settings.is_production:
+        for service_name, service_url in ai_services.items():
+            try:
+                import httpx
+                async with httpx.AsyncClient(timeout=5.0) as client:
+                    response = await client.get(f"{service_url}/health")
+                    if response.status_code == 200:
+                        health_status["services"][service_name] = "healthy"
+                    else:
+                        health_status["services"][service_name] = "unhealthy"
+                        health_status["status"] = "degraded"
+            except Exception as e:
+                health_status["services"][service_name] = "unavailable"
+                health_status["status"] = "degraded"
+                logger.warning(f"AI service {service_name} health check failed", error=str(e))
+    else:
+        # In local/dev, skip AI health checks to avoid unnecessary timeouts
+        for service_name in ai_services.keys():
+            health_status["services"][service_name] = "skipped"
     
     return health_status
 

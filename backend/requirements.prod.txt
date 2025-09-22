@@ -1,0 +1,32 @@
+# Web Framework
+fastapi[all]==0.115.6
+uvicorn[standard]==0.32.0
+
+# Database ve ORM
+sqlalchemy==2.0.38
+asyncpg==0.30.0
+psycopg2-binary==2.9.10
+alembic==1.14.1
+
+# Authentication & Security
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+bcrypt==4.2.1
+
+# Environment & Configuration
+python-dotenv==1.0.1
+
+# HTTP Client for AI Services
+httpx==0.28.1
+
+# Data Validation & Serialization
+pydantic==2.10.6
+pydantic-settings==2.8.0
+
+# Cache & Queue
+redis==5.0.8
+rq==1.16.2
+
+# Object Storage
+minio==7.2.7
+

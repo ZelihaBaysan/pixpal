@@ -52,7 +52,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             const Text('PixPal'),
           ],
         ),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
+        // Use default themed AppBar colors
         actions: [
           IconButton(
             icon: const Icon(Icons.logout),
@@ -128,9 +128,9 @@ class _DashboardTab extends ConsumerWidget {
                   const SizedBox(height: 8),
                   Text(
                     'Hello, ${authState.email ?? 'User'}!',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 16,
-                      color: Colors.grey,
+                      color: Theme.of(context).textTheme.bodySmall?.color,
                     ),
                   ),
                   const SizedBox(height: 16),
@@ -238,7 +238,7 @@ class _QuickActionCard extends StatelessWidget {
               Icon(
                 icon,
                 size: 32,
-                color: Theme.of(context).primaryColor,
+                color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(height: 8),
               Text(
@@ -477,7 +477,7 @@ class _RoomCard extends StatelessWidget {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Icon(icon, size: 48, color: Theme.of(context).primaryColor),
+              Icon(icon, size: 48, color: Theme.of(context).colorScheme.primary),
               const SizedBox(height: 8),
               Text(
                 title,

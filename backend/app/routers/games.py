@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.database import get_db
 from app.models import GameState as GameStateModel, Character, User
 from app.schemas import GameStateUpdate, GameActionRequest, GameStateResponse
-from app.utils import get_current_user_token
+from app.utils.auth import get_current_user_token
 
 
 router = APIRouter()

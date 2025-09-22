@@ -57,13 +57,13 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         height: 128,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: Colors.blue.shade100,
-                          border: Border.all(color: Colors.blue, width: 2),
+                          color: PixPalTheme.warningColor.withOpacity(0.2),
+                          border: Border.all(color: PixPalTheme.warningColor, width: 2),
                         ),
                         child: const Icon(
                           Icons.pets,
                           size: 64,
-                          color: Colors.blue,
+                          color: PixPalTheme.warningColor,
                         ),
                       ),
                       const SizedBox(height: 20),
@@ -71,7 +71,7 @@ class _GameScreenState extends ConsumerState<GameScreen> {
                         'Mini-games are temporarily disabled.',
                         style: TextStyle(
                           fontSize: 16,
-                          color: Colors.grey.shade600,
+                          color: PixPalTheme.textSecondary,
                         ),
                       ),
                     ],

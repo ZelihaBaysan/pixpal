@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/character_provider.dart';
 import '../core/api_client.dart';
+import '../theme/pixpal_theme.dart';
 
 class CharacterCreateScreen extends ConsumerStatefulWidget {
   const CharacterCreateScreen({super.key});
@@ -87,7 +88,6 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Create Character'),
-        backgroundColor: Theme.of(context).colorScheme.inversePrimary,
       ),
       body: SingleChildScrollView(
         padding: const EdgeInsets.all(16.0),
@@ -135,7 +135,7 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Choose your character\'s personality:',
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: PixPalTheme.textSecondary),
               ),
               const SizedBox(height: 16),
               ..._personas.map((persona) => _buildPersonaOption(persona)),
@@ -152,7 +152,7 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
               const SizedBox(height: 8),
               const Text(
                 'Choose the visual style for your character:',
-                style: TextStyle(color: Colors.grey),
+                style: TextStyle(color: PixPalTheme.textSecondary),
               ),
               const SizedBox(height: 16),
               ..._styles.map((style) => _buildStyleOption(style)),

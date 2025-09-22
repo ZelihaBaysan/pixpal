@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import '../theme/pixpal_theme.dart';
 import '../core/api_client.dart';
 
 class StoreScreen extends ConsumerStatefulWidget {
@@ -58,7 +59,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('${item.name} purchased successfully!'),
-            backgroundColor: Colors.green,
+            backgroundColor: PixPalTheme.accentColor,
           ),
         );
       }
@@ -67,7 +68,7 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Purchase failed: $e'),
-            backgroundColor: Colors.red,
+            backgroundColor: PixPalTheme.errorColor,
           ),
         );
       }
@@ -151,7 +152,7 @@ class _StoreContent extends StatelessWidget {
             'Purchase items to enhance your character\'s experience',
             style: TextStyle(
               fontSize: 16,
-              color: Colors.grey,
+              color: PixPalTheme.textSecondary,
             ),
           ),
           const SizedBox(height: 24),
@@ -221,9 +222,9 @@ class _StoreItemCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         item.description,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 14,
-                          color: Colors.grey,
+                          color: Theme.of(context).textTheme.bodySmall?.color,
                         ),
                       ),
                     ],
@@ -234,10 +235,10 @@ class _StoreItemCard extends StatelessWidget {
                   children: [
                     Text(
                       '${item.price.toStringAsFixed(2)} ${item.currency}',
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
-                        color: Colors.green,
+                        color: PixPalTheme.accentColor,
                       ),
                     ),
                     const SizedBox(height: 8),
@@ -245,7 +246,7 @@ class _StoreItemCard extends StatelessWidget {
                       onPressed: onPurchase,
                       style: ElevatedButton.styleFrom(
                         backgroundColor: _getCategoryColor(),
-                        foregroundColor: Colors.white,
+                        foregroundColor: Colors.black,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(8),
                         ),
@@ -280,15 +281,15 @@ class _StoreItemCard extends StatelessWidget {
   Color _getCategoryColor() {
     switch (item.category) {
       case 'health':
-        return Colors.red;
+        return PixPalTheme.hpColor;
       case 'energy':
-        return Colors.yellow.shade700;
+        return PixPalTheme.secondaryColor;
       case 'cosmetic':
-        return Colors.purple;
+        return PixPalTheme.playfulColor;
       case 'special':
-        return Colors.orange;
+        return PixPalTheme.accentColor;
       default:
-        return Colors.blue;
+        return PixPalTheme.warningColor;
     }
   }
 }
@@ -305,7 +306,7 @@ class _EmptyStoreWidget extends StatelessWidget {
           Icon(
             Icons.store,
             size: 64,
-            color: Colors.grey,
+            color: PixPalTheme.textSecondary,
           ),
           SizedBox(height: 16),
           Text(
@@ -313,7 +314,7 @@ class _EmptyStoreWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.grey,
+              color: PixPalTheme.textSecondary,
             ),
           ),
           SizedBox(height: 8),
@@ -321,7 +322,7 @@ class _EmptyStoreWidget extends StatelessWidget {
             'No items available at the moment',
             style: TextStyle(
               fontSize: 16,
-              color: Colors.grey,
+              color: PixPalTheme.textSecondary,
             ),
           ),
         ],
@@ -348,7 +349,7 @@ class _ErrorWidget extends StatelessWidget {
           const Icon(
             Icons.error_outline,
             size: 64,
-            color: Colors.red,
+            color: PixPalTheme.errorColor,
           ),
           const SizedBox(height: 16),
           const Text(
@@ -356,15 +357,15 @@ class _ErrorWidget extends StatelessWidget {
             style: TextStyle(
               fontSize: 20,
               fontWeight: FontWeight.bold,
-              color: Colors.red,
+              color: PixPalTheme.errorColor,
             ),
           ),
           const SizedBox(height: 8),
           Text(
             error,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 16,
-              color: Colors.grey,
+              color: PixPalTheme.textSecondary,
             ),
             textAlign: TextAlign.center,
           ),

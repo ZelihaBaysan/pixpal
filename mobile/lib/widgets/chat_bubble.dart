@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/chat_message.dart';
 import '../models/pet_state.dart';
+import 'package:pix_pal/theme/pix_pal_theme.dart';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
@@ -30,7 +31,7 @@ class ChatBubble extends StatelessWidget {
               decoration: BoxDecoration(
                 color: isUser 
                     ? Theme.of(context).primaryColor
-                    : Colors.grey.shade200,
+                    : Theme.of(context).colorScheme.surface,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Column(
@@ -39,7 +40,7 @@ class ChatBubble extends StatelessWidget {
                   Text(
                     message.content,
                     style: TextStyle(
-                      color: isUser ? Colors.white : Colors.black87,
+                      color: isUser ? Colors.white : Theme.of(context).textTheme.bodyMedium?.color ?? Colors.black87,
                       fontSize: 16,
                     ),
                   ),
@@ -49,7 +50,7 @@ class ChatBubble extends StatelessWidget {
                     style: TextStyle(
                       color: isUser 
                           ? Colors.white.withOpacity(0.7)
-                          : Colors.grey.shade600,
+                          : Theme.of(context).textTheme.bodySmall?.color ?? Colors.black54,
                       fontSize: 12,
                     ),
                   ),
@@ -71,16 +72,16 @@ class ChatBubble extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: petState?.isHappy == true 
-            ? Colors.green.shade100
-            : petState?.isSad == true 
-                ? Colors.red.shade100 
-                : Colors.blue.shade100,
+            ? PixPalTheme.accentColor.withOpacity(0.2)
+            : message.mood == 'sad'
+                ? PixPalTheme.errorColor.withOpacity(0.15) 
+                : PixPalTheme.warningColor.withOpacity(0.2),
         border: Border.all(
           color: petState?.isHappy == true 
-              ? Colors.green
-              : petState?.isSad == true 
-                  ? Colors.red 
-                  : Colors.grey,
+              ? PixPalTheme.accentColor
+              : message.mood == 'sad' 
+                  ? PixPalTheme.errorColor 
+                  : PixPalTheme.textSecondary,
           width: 2,
         ),
       ),
@@ -99,16 +100,16 @@ class ChatBubble extends StatelessWidget {
       height: 40,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: Colors.blue.withOpacity(0.1),
+        color: PixPalTheme.warningColor.withOpacity(0.15),
         border: Border.all(
-          color: Colors.blue,
+          color: PixPalTheme.warningColor,
           width: 2,
         ),
       ),
       child: const Center(
         child: Icon(
           Icons.person,
-          color: Colors.blue,
+          color: PixPalTheme.warningColor,
           size: 20,
         ),
       ),

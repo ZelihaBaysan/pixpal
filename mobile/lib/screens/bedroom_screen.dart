@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../theme/pixpal_theme.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/pet_provider.dart';
 import '../models/character.dart';
@@ -98,8 +99,8 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                       Text("Sleep: ${petState.sleep}%"),
                       LinearProgressIndicator(
                         value: petState.sleep / 100,
-                        backgroundColor: Colors.grey.shade300,
-                        valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                        backgroundColor: PixPalTheme.textLight,
+                        valueColor: AlwaysStoppedAnimation<Color>(PixPalTheme.warningColor),
                       ),
                     ],
                   ),
@@ -147,8 +148,8 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            Colors.indigo.shade100,
-            Colors.purple.shade100,
+            PixPalTheme.warningColor.withOpacity(0.2),
+            PixPalTheme.accentColor.withOpacity(0.2),
           ],
         ),
       ),
@@ -185,9 +186,9 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                 width: 120,
                 height: 80,
                 decoration: BoxDecoration(
-                  color: Colors.brown.shade300,
+                  color: PixPalTheme.secondaryColor.withOpacity(0.6),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: Colors.brown.shade600, width: 2),
+                  border: Border.all(color: PixPalTheme.secondaryColor, width: 2),
                   boxShadow: [
                     BoxShadow(
                       color: Colors.black.withOpacity(0.3),
@@ -196,15 +197,15 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                     ),
                   ],
                 ),
-                child: const Center(
+                child: Center(
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.bed, size: 32, color: Colors.brown),
-                      Text(
+                      Icon(Icons.bed, size: 32, color: PixPalTheme.secondaryColor),
+                      const Text(
                         "Bed",
                         style: TextStyle(
-                          color: Colors.brown,
+                          color: PixPalTheme.textPrimary,
                           fontWeight: FontWeight.bold,
                         ),
                       ),
@@ -230,8 +231,8 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                       ? "Well Rested!" 
                       : "Sleep (${petState.sleep}%)"),
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.indigo,
-                    foregroundColor: Colors.white,
+                    backgroundColor: PixPalTheme.warningColor,
+                    foregroundColor: Colors.black,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
                       vertical: 12,
@@ -271,15 +272,15 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
                     value: petState.sleep / 100,
-                    backgroundColor: Colors.grey.shade300,
-                    valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+                    backgroundColor: PixPalTheme.textLight,
+                    valueColor: AlwaysStoppedAnimation<Color>(PixPalTheme.warningColor),
                   ),
                   if (petState.sleep < 30)
-                    const Padding(
+                    Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(
                         "⚠️ Pet is very tired!",
-                        style: TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                        style: TextStyle(color: PixPalTheme.errorColor, fontWeight: FontWeight.bold),
                       ),
                     ),
                 ],
@@ -302,10 +303,10 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
             height: 60,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: Colors.blue.shade300,
+              color: PixPalTheme.warningColor.withOpacity(0.6),
               border: Border.all(
-                color: petState.isHappy ? Colors.green : 
-                       petState.isSad ? Colors.red : Colors.grey,
+                color: petState.isHappy ? PixPalTheme.accentColor : 
+                       petState.isSad ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
                 width: 3,
               ),
               boxShadow: [

@@ -6,7 +6,7 @@ from sqlalchemy.orm import selectinload
 from app.database import get_db
 from app.models import Character, User
 from app.schemas import CharacterCreate, CharacterUpdate, CharacterResponse
-from app.utils import get_current_user_token
+from app.utils.auth import get_current_user_token
 
 
 router = APIRouter()

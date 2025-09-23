@@ -65,7 +65,7 @@ class ChatNotifier extends StateNotifier<ChatState> {
   Future<void> sendMessage(String content) async {
     if (state.characterId == null) return;
 
-    final     userMessage = ChatMessage(
+    final userMessage = ChatMessage(
       id: DateTime.now().millisecondsSinceEpoch,
       characterId: state.characterId!,
       role: 'user',
@@ -80,14 +80,31 @@ class ChatNotifier extends StateNotifier<ChatState> {
     );
 
     try {
-      // Generate AI response based on pet state
-      final reply = _generatePetResponse(content);
+      // Prepare conversation history for backend
+      final history = [
+        for (final m in state.messages)
+          {
+            'role': m.role,
+            'content': m.content,
+          },
+      ];
+
+      // Call backend chat API
+      final res = await api.postChat(
+        characterId: state.characterId!,
+        messages: history,
+      );
+      final data = Map<String, dynamic>.from(res.data as Map);
+      final reply = (data['reply'] as String?)?.trim();
+      final replyText = (reply == null || reply.isEmpty)
+          ? "I'm here for you!"
+          : reply;
 
       final assistantMessage = ChatMessage(
         id: DateTime.now().millisecondsSinceEpoch + 1,
         characterId: state.characterId!,
         role: 'assistant',
-        content: reply,
+        content: replyText,
         timestamp: DateTime.now(),
       );
 

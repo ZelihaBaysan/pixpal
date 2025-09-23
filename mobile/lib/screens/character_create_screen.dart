@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/character_provider.dart';
-import '../core/api_client.dart';
+import '../models/character.dart';
 import '../theme/pixpal_theme.dart';
 
 class CharacterCreateScreen extends ConsumerStatefulWidget {
@@ -55,21 +55,31 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     try {
-      final api = ref.read(apiClientProvider);
-      final response = await api.createCharacter(
-        name: _nameController.text.trim(),
-        persona: _selectedPersona,
-        style: _selectedStyle,
-      );
+      final created = await ref.read(characterProvider.notifier).createCharacter(
+            name: _nameController.text.trim(),
+            persona: _selectedPersona,
+            style: _selectedStyle,
+          );
 
-      if (mounted) {
+      if (created != null) {
+        // Kick off avatar/sprite generation in background
+        // and inform the user
+        // ignore: use_build_context_synchronously
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
-            content: Text('Character created successfully!'),
+            content: Text('Character created! Generating avatar and sprite...'),
             backgroundColor: Colors.green,
+            duration: Duration(seconds: 2),
           ),
         );
-        Navigator.of(context).pop();
+        // Fire-and-forget asset generation
+        // (state will update when jobs complete)
+        // ignore: unawaited_futures
+        ref.read(characterProvider.notifier).generateCharacterAssets(created);
+
+        if (mounted) {
+          Navigator.of(context).pop();
+        }
       }
     } catch (e) {
       if (mounted) {

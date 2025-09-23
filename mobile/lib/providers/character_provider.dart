@@ -77,6 +77,77 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
     }
   }
 
+  Future<void> generateCharacterAssets(Character character) async {
+    try {
+      // Create avatar job
+      final avatarJobRes = await api.createAiJob(type: 'avatar', payload: {
+        'character_id': character.id,
+        'name': character.name,
+        'persona': character.persona,
+        'style': character.style,
+      });
+      final avatarJob = Map<String, dynamic>.from(avatarJobRes.data as Map);
+      final avatarJobId = (avatarJob['id'] ?? '').toString();
+
+      // Create sprite job
+      final spriteJobRes = await api.createAiJob(type: 'sprite', payload: {
+        'character_id': character.id,
+        'name': character.name,
+        'persona': character.persona,
+        'style': character.style,
+      });
+      final spriteJob = Map<String, dynamic>.from(spriteJobRes.data as Map);
+      final spriteJobId = (spriteJob['id'] ?? '').toString();
+
+      // Poll helper
+      Future<Map<String, dynamic>?> _pollJob(String jobId) async {
+        for (int i = 0; i < 30; i++) { // up to ~60s
+          final res = await api.getAiJob(jobId);
+          final data = Map<String, dynamic>.from(res.data as Map);
+          final status = data['status'] as String?;
+          if (status == 'done') return data['result'] as Map<String, dynamic>?;
+          if (status == 'failed') return null;
+          await Future.delayed(const Duration(seconds: 2));
+        }
+        return null;
+      }
+
+      final avatarResult = await _pollJob(avatarJobId);
+      final spriteResult = await _pollJob(spriteJobId);
+
+      Character updated = character;
+      if (avatarResult != null) {
+        final avatarUrl = avatarResult['main_image_url'] as String?;
+        final expressions = (avatarResult['expressions'] as List?)?.map((e) => e as String).toList();
+        updated = updated.copyWith(
+          avatarUrl: avatarUrl,
+          expressionUrls: expressions,
+        );
+      }
+      if (spriteResult != null) {
+        final spriteSheetUrl = spriteResult['sprite_sheet_url'] as String?;
+        final spriteMeta = spriteResult['metadata'] as Map<String, dynamic>?;
+        updated = updated.copyWith(
+          spriteSheetUrl: spriteSheetUrl,
+          spriteMeta: spriteMeta,
+        );
+      }
+
+      // Update local state list
+      final idx = state.characters.indexWhere((c) => c.id == updated.id);
+      if (idx >= 0) {
+        final updatedList = List<Character>.from(state.characters);
+        updatedList[idx] = updated;
+        state = state.copyWith(characters: updatedList);
+      } else {
+        state = state.copyWith(characters: [...state.characters, updated]);
+      }
+    } catch (e) {
+      // Keep silent failure but record error
+      state = state.copyWith(error: e.toString());
+    }
+  }
+
   Future<Character?> getCharacter(int id) async {
     try {
       final response = await api.getCharacter(id);

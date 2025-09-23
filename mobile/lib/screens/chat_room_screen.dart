@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/pet_provider.dart';
@@ -6,6 +7,7 @@ import '../models/character.dart';
 import '../widgets/pet_status_bar.dart';
 import '../widgets/chat_bubble.dart';
 import '../theme/pix_pal_theme.dart';
+import '../models/character.dart';
 
 class ChatRoomScreen extends ConsumerStatefulWidget {
   final Character character;
@@ -89,25 +91,62 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
           children: [
             // Pet avatar with mood indicator
             petAsync.when(
-              data: (petState) => Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: PixPalTheme.warningColor.withOpacity(0.2),
-                  border: Border.all(
-                    color: petState.isHappy ? PixPalTheme.accentColor : 
-                           petState.isSad ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
-                    width: 2,
+              data: (petState) {
+                // Choose expression image by mood if available on character
+                String? exprUrl;
+                final exprs = widget.character.expressionUrls;
+                if (exprs != null && exprs.isNotEmpty) {
+                  // simple mapping by mood buckets
+                  if (petState.isHappy && exprs.length >= 1) {
+                    exprUrl = exprs[0]; // happy
+                  } else if (petState.isSad && exprs.length >= 2) {
+                    exprUrl = exprs[1]; // sad
+                  } else if (exprs.length >= 3) {
+                    exprUrl = exprs[2]; // default/other
+                  }
+                }
+
+                ImageProvider? imgProvider;
+                if (exprUrl != null) {
+                  if (exprUrl.startsWith('data:image')) {
+                    try {
+                      final base64Data = exprUrl.split(',').last;
+                      final bytes = base64Decode(base64Data);
+                      imgProvider = MemoryImage(bytes);
+                    } catch (_) {}
+                  } else {
+                    imgProvider = NetworkImage(exprUrl);
+                  }
+                }
+
+                return Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: PixPalTheme.warningColor.withOpacity(0.2),
+                    border: Border.all(
+                      color: petState.isHappy ? PixPalTheme.accentColor : 
+                             petState.isSad ? PixPalTheme.errorColor : PixPalTheme.textSecondary,
+                      width: 2,
+                    ),
+                    image: imgProvider != null
+                        ? DecorationImage(
+                            image: imgProvider,
+                            fit: BoxFit.cover,
+                          )
+                        : null,
                   ),
-                ),
-                child: Center(
-                  child: Text(
-                    petState.moodEmoji,
-                    style: const TextStyle(fontSize: 20),
-                  ),
-                ),
-              ),
+                  child: imgProvider == null
+                      ? Center(
+                          child: Text(
+                            petState.moodEmoji,
+                            style: const TextStyle(fontSize: 20),
+                          ),
+                        )
+                      : null,
+                );
+              },
               loading: () => const CircleAvatar(
                 radius: 20,
                 child: Icon(Icons.pets),

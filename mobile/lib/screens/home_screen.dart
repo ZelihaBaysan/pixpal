@@ -95,7 +95,6 @@ class _EmptyCharacterState extends StatelessWidget {
     );
   }
 }
-
   @override
   Widget build(BuildContext context) {
     final authState = ref.watch(authProvider);
@@ -164,5 +163,6 @@ class _EmptyCharacterState extends StatelessWidget {
     );
   }
 }
+
 
 

@@ -1,11 +1,12 @@
 Param(
   [switch]$WithAI,
   [switch]$SkipGit,
-  [string]$EmulatorId = ""
+  [string]$EmulatorId = "pixpal"
 )
 
 $ErrorActionPreference = "Stop"
 Set-StrictMode -Version Latest
+$global:skipPull = $false
 
 function Write-Info($msg) { Write-Host "[INFO] $msg" -ForegroundColor Cyan }
 function Write-Warn($msg) { Write-Host "[WARN] $msg" -ForegroundColor Yellow }
@@ -25,6 +26,9 @@ if (-not $SkipGit) {
   if (-not $global:skipPull) {
     git pull | Out-Null
   }
+  else {
+    Write-Info "Skipped git pull due to local changes."
+  }
 }
 
 Write-Info "Ensuring Docker is available..."
@@ -35,13 +39,20 @@ Write-Info "Starting backend/docker compose stack..."
 docker compose up -d --build
 
 Write-Info "Waiting for backend health..."
+$backendHealthy = $false
 for ($i = 0; $i -lt 30; $i++) {
   try {
     $resp = Invoke-WebRequest -Uri "http://localhost:8000/health" -UseBasicParsing -TimeoutSec 5
-    if ($resp.StatusCode -eq 200) { Write-Info "Backend healthy."; break }
+    if ($resp.StatusCode -eq 200) {
+      Write-Info "Backend healthy."
+      $backendHealthy = $true
+      break
+    }
   } catch {}
   Start-Sleep -Seconds 2
-  if ($i -eq 29) { Write-Warn "Backend health check timed out." }
+}
+if (-not $backendHealthy) {
+  Write-Warn "Backend health check timed out."
 }
 
 if ($WithAI) {
@@ -58,6 +69,28 @@ if (-not $flutterCmd) {
   return
 }
 
+function Get-AndroidDeviceId {
+  param([switch]$Quiet)
+  $devices = @()
+  try {
+    $jsonOutput = flutter devices --machine
+    if ($jsonOutput) {
+      $devices = ($jsonOutput -join "") | ConvertFrom-Json
+    }
+  } catch {
+    if (-not $Quiet) {
+      Write-Warn "flutter devices --machine komutu hata verdi: $_"
+    }
+    return ""
+  }
+  foreach ($device in $devices) {
+    if ($device.platform -like "android*" -and $device.id) {
+      return $device.id
+    }
+  }
+  return ""
+}
+
 function Detect-EmulatorId {
   param([string]$Preferred)
   if (-not [string]::IsNullOrWhiteSpace($Preferred)) { return $Preferred }
@@ -65,8 +98,9 @@ function Detect-EmulatorId {
   try {
     $emuOutput = flutter emulators
     foreach ($line in $emuOutput) {
-      if ($line -match '^\s*([A-Za-z0-9._-]+)\s+•\s+.*android') {
-        $ids += $matches[1]
+      $parts = ($line.Trim() -split '\s+')
+      if ($parts.Length -ge 4 -and $parts[-1] -like 'android*') {
+        $ids += $parts[0]
       }
     }
   } catch {}
@@ -74,25 +108,13 @@ function Detect-EmulatorId {
   return ""
 }
 
-$emulator = Detect-EmulatorId -Preferred $EmulatorId
-if ([string]::IsNullOrWhiteSpace($emulator)) {
-  Write-Warn "No Android emulator detected; please launch one manually."
-  return
-}
-
-Write-Info "Launching emulator '$emulator'..."
-flutter emulators --launch $emulator | Out-Null
-Start-Sleep -Seconds 8
-
 function Wait-ForDevice {
   $start = Get-Date
-  $lastLog = Get-Date -Seconds -999
+  $lastLog = (Get-Date).AddSeconds(-999)
   while ((Get-Date) - $start -lt [TimeSpan]::FromSeconds(180)) {
-    $out = flutter devices
-    foreach ($line in $out) {
-      if ($line -match '^\s*([A-Za-z0-9._-]+)\s+•\s+.*android') {
-        return $matches[1]
-      }
+    $deviceId = Get-AndroidDeviceId -Quiet
+    if (-not [string]::IsNullOrWhiteSpace($deviceId)) {
+      return $deviceId
     }
     if ((Get-Date) - $lastLog -gt [TimeSpan]::FromSeconds(10)) {
       Write-Info "Waiting for Android device..."
@@ -100,13 +122,37 @@ function Wait-ForDevice {
     }
     Start-Sleep -Seconds 2
   }
+  Write-Warn "Android cihaz 180 saniye içinde hazır olmadı. Lütfen Android Studio'dan emülatörü manuel başlatıp tekrar deneyin."
   return ""
 }
 
-$deviceId = Wait-ForDevice
-if ([string]::IsNullOrWhiteSpace($deviceId)) {
-  Write-Warn "Android device not ready; skipping Flutter run."
-  return
+$deviceId = Get-AndroidDeviceId
+if (-not [string]::IsNullOrWhiteSpace($deviceId)) {
+  Write-Info "Zaten çalışan Android cihaz bulundu ('$deviceId'); emülatör başlatma adımı atlanıyor."
+} else {
+  $emulator = Detect-EmulatorId -Preferred $EmulatorId
+  if ([string]::IsNullOrWhiteSpace($emulator)) {
+    Write-Warn "No Android emulator detected; please launch one manually."
+    return
+  }
+
+  Write-Info "Launching emulator '$emulator'..."
+  try {
+    flutter emulators --launch $emulator | Out-Null
+    if ($LASTEXITCODE -ne 0) {
+      throw "flutter emulators exited with code $LASTEXITCODE"
+    }
+  }
+  catch {
+    Write-Warn "Emulator launch command reported an issue: $_. Manuel olarak Android Studio'dan başlatabilirsiniz."
+  }
+  Start-Sleep -Seconds 8
+
+  $deviceId = Wait-ForDevice
+  if ([string]::IsNullOrWhiteSpace($deviceId)) {
+    Write-Warn "Android device not ready; skipping Flutter run."
+    return
+  }
 }
 
 Write-Info "Running Flutter app on '$deviceId'..."

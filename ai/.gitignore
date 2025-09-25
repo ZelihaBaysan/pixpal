@@ -1,0 +1,5 @@
+# AI services specific ignores
+.env
+.env.*
+outputs/
+logs/

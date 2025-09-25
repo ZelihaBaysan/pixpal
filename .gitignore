@@ -1,0 +1,39 @@
+# Python virtual environments
+venv/
+__pycache__/
+*.py[co]
+
+# IDE / editor config
+.idea/
+.vscode/
+
+# Environment files (never commit secrets)
+.env
+.env.*
+*.env
+backend/.env
+backend/.env.*
+ai/.env
+ai/.env.*
+mobile/.env
+mobile/.env.*
+
+# Logs / tmp
+*.log
+*.tmp
+
+# Flutter / build artefacts
+build/
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+pubspec.lock
+.mobile_tool_state/
+.DS_Store
+.gradle/
+**/GeneratedPluginRegistrant.java
+**/GeneratedPluginRegistrant.swift
+
+# Node or other package managers (if any future additions)
+node_modules/

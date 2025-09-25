@@ -71,23 +71,23 @@ class ChatBubble extends StatelessWidget {
       height: 40,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: petState?.isHappy == true 
+        color: petState?.isHappy == true
             ? PixPalTheme.accentColor.withOpacity(0.2)
-            : message.mood == 'sad'
-                ? PixPalTheme.errorColor.withOpacity(0.15) 
+            : (message.expressionKey == 'sad')
+                ? PixPalTheme.errorColor.withOpacity(0.15)
                 : PixPalTheme.warningColor.withOpacity(0.2),
         border: Border.all(
-          color: petState?.isHappy == true 
+          color: petState?.isHappy == true
               ? PixPalTheme.accentColor
-              : message.mood == 'sad' 
-                  ? PixPalTheme.errorColor 
+              : (message.expressionKey == 'sad')
+                  ? PixPalTheme.errorColor
                   : PixPalTheme.textSecondary,
           width: 2,
         ),
       ),
       child: Center(
         child: Text(
-          petState?.moodEmoji ?? "😊",
+          petState?.moodEmoji ?? message.expressionKey ?? "😊",
           style: const TextStyle(fontSize: 20),
         ),
       ),

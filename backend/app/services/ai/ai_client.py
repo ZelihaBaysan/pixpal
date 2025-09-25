@@ -1,8 +1,7 @@
 from __future__ import annotations
 
-from typing import Any, Dict, Optional, List
+from typing import Any, Dict, Optional
 import httpx
-import asyncio
 from app import settings
 
 
@@ -17,33 +16,49 @@ class AIClient:
         self._pixel_url = (pixel_url or settings.pixel_url).rstrip("/")
         self._client = httpx.AsyncClient(timeout=timeout_seconds)
 
-    async def chat_with_character(self, character_id: int, persona: str, messages: List[Dict[str, str]]) -> str:
+    async def chat_with_character(
+        self,
+        payload: Dict[str, Any],
+    ) -> Dict[str, Any]:
         """Generate a chat response for a character"""
         try:
             response = await self._client.post(
                 f"{self._chatbot_url}/chat",
-                json={
-                    "character_id": character_id,
-                    "persona": persona,
-                    "messages": messages
-                },
+                json=payload,
                 timeout=30.0
             )
             response.raise_for_status()
-            data = response.json()
-            return data.get("reply", "I'm here for you!")
+            return response.json()
         except httpx.TimeoutException:
-            return "I'm taking a moment to think about your message. Please give me a second!"
+            return {
+                "reply": "I'm taking a moment to think about your message. Please give me a second!",
+                "mood_delta": {"valence": 0.0, "arousal": 0.0},
+                "tone": "neutral",
+            }
         except httpx.ConnectError:
-            return "I'm having trouble connecting right now, but I'm still here for you!"
+            return {
+                "reply": "I'm having trouble connecting right now, but I'm still here for you!",
+                "mood_delta": {"valence": 0.0, "arousal": 0.0},
+                "tone": "neutral",
+            }
         except httpx.HTTPStatusError as e:
             if e.response.status_code == 503:
-                return "I'm currently busy processing other requests, but I'll be with you soon!"
-            return "I'm experiencing some technical difficulties, but I'm here for you!"
-        except Exception as e:
+                message = "I'm currently busy processing other requests, but I'll be with you soon!"
+            else:
+                message = "I'm experiencing some technical difficulties, but I'm here for you!"
+            return {
+                "reply": message,
+                "mood_delta": {"valence": 0.0, "arousal": 0.0},
+                "tone": "neutral",
+            }
+        except Exception:
             # Fallback response if AI service is unavailable
-            last_message = messages[-1]['content'] if messages else 'friend'
-            return f"I'm sorry, I'm having trouble responding right now. But I'm here for you, {last_message}!"
+            last_message = payload.get("message") or "friend"
+            return {
+                "reply": f"I'm sorry, I'm having trouble responding right now. But I'm here for you, {last_message}!",
+                "mood_delta": {"valence": 0.0, "arousal": 0.0},
+                "tone": "neutral",
+            }
 
     async def generate_avatar(self, character_id: int, name: str, persona: str, style: str, prompt: Optional[str] = None) -> Dict[str, Any]:
         """Generate avatar images for a character"""

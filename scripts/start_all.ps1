@@ -2,7 +2,7 @@ Param(
   [string]$EmulatorId = "",
   [switch]$NoEmulator,
   [switch]$NoMobileRun,
-  [switch]$WithAI
+  [bool]$WithAI = $false
 )
 
 $ErrorActionPreference = "Stop"
@@ -33,7 +33,7 @@ function Start-ComposeStacks {
     Write-Info "Starting AI services (chatbot/avatar/pixel)..."
     docker compose -f ai/docker-compose.ai.yml up -d --build
   } else {
-    Write-Info "Skipping AI services. Use -WithAI to start them."
+    Write-Info "Skipping AI services. Use -WithAI:$true to start them."
   }
 }
 
@@ -124,6 +124,13 @@ if ($WithAI) {
   Wait-Health "http://localhost:8001/health" "Chatbot"
   Wait-Health "http://localhost:8002/health" "Avatar"
   Wait-Health "http://localhost:8003/health" "Pixel"
+}
+
+$flutterCmd = Get-Command flutter -ErrorAction SilentlyContinue
+if (-not $flutterCmd) {
+  Write-Warn "Flutter CLI not found on PATH. Skipping mobile launch."
+  $NoEmulator = $true
+  $NoMobileRun = $true
 }
 
 if (-not $NoEmulator) {

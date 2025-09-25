@@ -40,7 +40,7 @@ class AuthNotifier extends StateNotifier<AuthState> {
   void _applyTokenToDio() {
     final t = state.token;
     if (t != null && t.isNotEmpty) {
-      api.dio.options.headers['Authorization'] = 'Bearer ' + t;
+      api.dio.options.headers['Authorization'] = 'Bearer $t';
     }
   }
 }
@@ -49,5 +49,3 @@ final authProvider = StateNotifierProvider<AuthNotifier, AuthState>((ref) {
   final api = ref.read(apiClientProvider);
   return AuthNotifier(api);
 });
-
-

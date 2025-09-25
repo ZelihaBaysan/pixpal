@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/pet_state.dart';
+import '../models/mood.dart';
 import 'package:pix_pal/pix_pal.dart';
 
 class PetStatusBar extends StatelessWidget {
@@ -68,7 +69,7 @@ class PetStatusBar extends StatelessWidget {
                 child: _StatusBar(
                   icon: Icons.restaurant,
                   label: "Hunger",
-                  value: petState.hunger,
+                  value: petState.bars.hunger,
                   color: petState.isHungry ? PixPalTheme.errorColor : PixPalTheme.secondaryColor,
                   isLow: petState.isHungry,
                 ),
@@ -78,7 +79,7 @@ class PetStatusBar extends StatelessWidget {
                 child: _StatusBar(
                   icon: Icons.bedtime,
                   label: "Sleep",
-                  value: petState.sleep,
+                  value: petState.bars.sleep,
                   color: petState.isTired ? PixPalTheme.errorColor : PixPalTheme.warningColor,
                   isLow: petState.isTired,
                 ),
@@ -88,7 +89,7 @@ class PetStatusBar extends StatelessWidget {
                 child: _StatusBar(
                   icon: Icons.shower,
                   label: "Hygiene",
-                  value: petState.hygiene,
+                  value: petState.bars.cleanliness,
                   color: petState.isDirty ? PixPalTheme.errorColor : PixPalTheme.accentColor,
                   isLow: petState.isDirty,
                 ),
@@ -96,7 +97,7 @@ class PetStatusBar extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _MoodBar(
-                  value: petState.mood,
+                  value: petState.mood.valence,
                 ),
               ),
             ],
@@ -117,7 +118,7 @@ class PetStatusBar extends StatelessWidget {
                 const Icon(Icons.monetization_on, size: 16, color: PixPalTheme.accentColor),
                 const SizedBox(width: 4),
                 Text(
-                  "${petState.money} coins",
+                  "${petState.bars.money} coins",
                   style: const TextStyle(
                     fontSize: 12,
                     fontWeight: FontWeight.bold,

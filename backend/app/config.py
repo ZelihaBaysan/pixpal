@@ -1,7 +1,6 @@
-import secrets
 from typing import List
 from pydantic_settings import BaseSettings
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, ValidationInfo
 
 
 class Settings(BaseSettings):
@@ -30,15 +29,18 @@ class Settings(BaseSettings):
 
     @field_validator("jwt_secret", mode="before")
     @classmethod
-    def generate_jwt_secret(cls, v):
-        """Generate a secure JWT secret if not provided"""
+    def generate_jwt_secret(cls, v: str | None, info: ValidationInfo) -> str:
+        """Generate or validate JWT secret based on environment."""
+        app_env = str(info.data.get("app_env", "local")).lower()
+
+        if app_env in {"local", "development", "dev"}:
+            # Allow empty or placeholder secrets for local development
+            return v or "devsecret"
+
+        # Production-like environments must supply a stable, non-placeholder secret
         if not v or v == "devsecret":
-            # Get app_env from class or default to local
-            app_env = getattr(cls, 'app_env', 'local')
-            if app_env == "local":
-                return "devsecret"  # Allow dev secret for local development
-            # Production: Generate secure secret
-            return secrets.token_urlsafe(64)
+            raise ValueError("JWT_SECRET must be set for production environments")
+
         return v
 
     @field_validator("cors_origins", mode="before")

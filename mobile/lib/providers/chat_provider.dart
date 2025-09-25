@@ -3,18 +3,25 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../models/chat_message.dart';
+import '../models/mood.dart';
 
 class ChatState {
   final List<ChatMessage> messages;
   final bool isLoading;
   final String? error;
   final int? characterId;
+  final int? sessionId;
+  final Mood mood;
+  final Bars bars;
 
   const ChatState({
     this.messages = const [],
     this.isLoading = false,
     this.error,
     this.characterId,
+    this.sessionId,
+    this.mood = const Mood(valence: 0, arousal: 0.4),
+    this.bars = const Bars(hunger: 50, sleep: 50, cleanliness: 50, mood: 50, money: 0),
   });
 
   ChatState copyWith({
@@ -22,12 +29,18 @@ class ChatState {
     bool? isLoading,
     String? error,
     int? characterId,
+    int? sessionId,
+    Mood? mood,
+    Bars? bars,
   }) {
     return ChatState(
       messages: messages ?? this.messages,
       isLoading: isLoading ?? this.isLoading,
       error: error,
       characterId: characterId ?? this.characterId,
+      sessionId: sessionId ?? this.sessionId,
+      mood: mood ?? this.mood,
+      bars: bars ?? this.bars,
     );
   }
 }
@@ -35,9 +48,8 @@ class ChatState {
 class ChatNotifier extends StateNotifier<ChatState> {
   final ApiClient api;
   final int characterId;
-  Timer? _typingTimer;
-
-  ChatNotifier(this.api, this.characterId) : super(ChatState(characterId: characterId));
+  ChatNotifier(this.api, this.characterId)
+      : super(ChatState(characterId: characterId));
 
   Future<void> loadChat(int characterId) async {
     state = state.copyWith(
@@ -47,19 +59,8 @@ class ChatNotifier extends StateNotifier<ChatState> {
       error: null,
     );
 
-    try {
-      // In a real app, you would load chat history from the backend
-      // For now, we'll start with an empty chat
-      state = state.copyWith(
-        isLoading: false,
-        messages: [],
-      );
-    } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
-    }
+    // TODO: sohbet geçmişi için backend entegrasyonu eklenecek.
+    state = state.copyWith(isLoading: false, messages: []);
   }
 
   Future<void> sendMessage(String content) async {
@@ -80,52 +81,38 @@ class ChatNotifier extends StateNotifier<ChatState> {
     );
 
     try {
-      // Prepare conversation history for backend
-      final history = [
-        for (final m in state.messages)
-          {
-            'role': m.role,
-            'content': m.content,
-          },
-      ];
-
-      // Call backend chat API
-      final res = await api.postChat(
-        characterId: state.characterId!,
-        messages: history,
-      );
+      final payload = {
+        'character_id': state.characterId,
+        'session_id': state.sessionId,
+        'text': content,
+      };
+      final res = await api.sendChat(payload: payload);
       final data = Map<String, dynamic>.from(res.data as Map);
-      final reply = (data['reply'] as String?)?.trim();
-      final replyText = (reply == null || reply.isEmpty)
-          ? "I'm here for you!"
-          : reply;
+
+      final reply = data['reply'] as Map<String, dynamic>;
+      final moodJson = data['mood'] as Map<String, dynamic>;
+      final barsJson = data['bars'] as Map<String, dynamic>;
 
       final assistantMessage = ChatMessage(
-        id: DateTime.now().millisecondsSinceEpoch + 1,
+        id: reply['id'] as int,
         characterId: state.characterId!,
-        role: 'assistant',
-        content: replyText,
-        timestamp: DateTime.now(),
+        role: reply['sender'] as String,
+        content: reply['text'] as String,
+        timestamp: DateTime.parse(reply['created_at'] as String),
+        valenceDelta: (reply['mood_delta']?['valence_delta'] as num?)?.toDouble(),
+        arousalDelta: (reply['mood_delta']?['arousal_delta'] as num?)?.toDouble(),
+        expressionKey: reply['expression_key'] as String?,
       );
 
       state = state.copyWith(
+        sessionId: data['session_id'] as int?,
         messages: [...state.messages, assistantMessage],
+        mood: Mood.fromJson(moodJson),
+        bars: Bars.fromJson(barsJson),
         isLoading: false,
       );
     } catch (e) {
-      final errorMessage = ChatMessage(
-        id: DateTime.now().millisecondsSinceEpoch + 1,
-        characterId: state.characterId!,
-        role: 'assistant',
-        content: "Sorry, I'm having trouble responding right now. Please try again later.",
-        timestamp: DateTime.now(),
-      );
-
-      state = state.copyWith(
-        messages: [...state.messages, errorMessage],
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
@@ -136,71 +123,10 @@ class ChatNotifier extends StateNotifier<ChatState> {
     );
   }
 
-  String _generatePetResponse(String userMessage) {
-    // Simple AI responses based on message content and pet state
-    final message = userMessage.toLowerCase();
-    
-    // Greeting responses
-    if (message.contains('hello') || message.contains('hi') || message.contains('hey')) {
-      return "Hello! How are you today? 😊";
-    }
-    
-    if (message.contains('how are you')) {
-      return "I'm doing great! Thanks for asking! How about you? 😊";
-    }
-    
-    if (message.contains('love') || message.contains('like')) {
-      return "Aww, I love you too! You're the best! 😍";
-    }
-    
-    if (message.contains('hungry') || message.contains('eat')) {
-      return "I am getting a bit hungry... Could you feed me some food? 🍕";
-    }
-    
-    if (message.contains('tired') || message.contains('sleep')) {
-      return "I'm feeling sleepy... Maybe I should take a nap? 😴";
-    }
-    
-    if (message.contains('dirty') || message.contains('shower') || message.contains('clean')) {
-      return "I think I need a shower! I'm feeling a bit dirty... 🛁";
-    }
-    
-    if (message.contains('play') || message.contains('game')) {
-      return "Yes! I love playing games! Let's have some fun! 🎮";
-    }
-    
-    if (message.contains('sad') || message.contains('bad')) {
-      return "Oh no! Don't be sad! I'm here for you! *hugs* 🤗";
-    }
-    
-    if (message.contains('happy') || message.contains('good') || message.contains('great')) {
-      return "That's wonderful! I'm so happy to hear that! 😊";
-    }
-    
-    // Default responses
-    final responses = [
-      "That's interesting! Tell me more! 😊",
-      "Really? I'd love to hear more about that! 🤔",
-      "You're so thoughtful! I appreciate you! 😊",
-      "That sounds amazing! You're awesome! 🌟",
-      "I'm so glad you're talking to me! 😊",
-      "You always know how to make me smile! 😄",
-      "I love our conversations! Keep talking! 💬",
-      "You're such a great friend! 😊",
-    ];
-    
-    return responses[DateTime.now().millisecond % responses.length];
-  }
-
   void clearError() {
     state = state.copyWith(error: null);
   }
 
-  @override
-  void dispose() {
-    _typingTimer?.cancel();
-    super.dispose();
-  }
 }
 
 final chatProvider = StateNotifierProvider.family<ChatNotifier, ChatState, int>((ref, characterId) {

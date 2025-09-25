@@ -89,7 +89,7 @@ class PixPalLogoSmall extends StatelessWidget {
           gradient: PixPalTheme.primaryGradient,
           boxShadow: PixPalTheme.softShadow,
         ),
-        child: Icon(
+        child: const Icon(
           Icons.pets,
           size: 24,
           color: Colors.white,

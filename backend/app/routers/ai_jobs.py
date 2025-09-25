@@ -7,13 +7,18 @@ from app.models import AIJob
 from app.schemas import CreateJobRequest, JobStatusResponse
 from app.workers.queue import get_queue
 from app.workers.tasks import process_avatar_job, process_sprite_job
+from app.utils.auth import get_current_user_token
 
 
 router = APIRouter()
 
 
 @router.post("/", response_model=JobStatusResponse, status_code=202)
-async def create_job(req: CreateJobRequest, db: AsyncSession = Depends(get_db)):
+async def create_job(
+    req: CreateJobRequest,
+    db: AsyncSession = Depends(get_db),
+    _: str = Depends(get_current_user_token),
+):
     job = AIJob(type=req.type, status="pending", payload=req.payload, result=None)
     db.add(job)
     await db.commit()
@@ -36,7 +41,11 @@ async def create_job(req: CreateJobRequest, db: AsyncSession = Depends(get_db)):
 
 
 @router.get("/{job_id}", response_model=JobStatusResponse)
-async def get_job(job_id: int, db: AsyncSession = Depends(get_db)):
+async def get_job(
+    job_id: int,
+    db: AsyncSession = Depends(get_db),
+    _: str = Depends(get_current_user_token),
+):
     job = await db.scalar(select(AIJob).where(AIJob.id == job_id))
     if not job:
         raise HTTPException(status_code=404, detail="Job not found")

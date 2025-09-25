@@ -3,6 +3,7 @@ from . import auth
 from . import characters
 from . import chat
 from . import games
+from . import activities
 from . import store
 from . import storage
 
@@ -13,6 +14,7 @@ __all__ = [
     "chat",
     "games",
     "store",
-    "storage"
+    "storage",
+    "activities",
 ]
 

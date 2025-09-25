@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/character_provider.dart';
-import '../models/character.dart';
 import '../theme/pixpal_theme.dart';
 
 class CharacterCreateScreen extends ConsumerStatefulWidget {
@@ -14,35 +13,12 @@ class CharacterCreateScreen extends ConsumerStatefulWidget {
 class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
   final _formKey = GlobalKey<FormState>();
   final _nameController = TextEditingController();
-  String _selectedPersona = 'friendly';
-  String _selectedStyle = 'anime';
-
-  final List<String> _personas = [
-    'friendly',
-    'playful',
-    'caring',
-    'energetic',
-  ];
-
-  final List<String> _styles = [
-    'anime',
-    'realistic',
-    'cartoon',
-    'pixel_art',
-  ];
-
-  final Map<String, String> _personaDescriptions = {
-    'friendly': 'A warm, caring companion who loves to chat and support you',
-    'playful': 'An energetic, fun-loving friend who loves games and adventures',
-    'caring': 'A gentle, nurturing companion who always puts your wellbeing first',
-    'energetic': 'A high-energy, enthusiastic friend who\'s always ready for action',
-  };
-
-  final Map<String, String> _styleDescriptions = {
-    'anime': 'Japanese animation style with big eyes and expressive features',
-    'realistic': 'Photorealistic style that looks like a real person',
-    'cartoon': 'Western cartoon style with bold colors and simple shapes',
-    'pixel_art': 'Retro pixel art style with blocky, pixelated graphics',
+  Map<String, dynamic> appearance = {
+    'hair': 'short',
+    'eyes': 'brown',
+    'skinTone': 'light',
+    'clothing': 'casual hoodie',
+    'accessories': <String>[],
   };
 
   @override
@@ -55,10 +31,17 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
     if (!_formKey.currentState!.validate()) return;
 
     try {
+      final payload = {
+        'name': _nameController.text.trim(),
+        'appearance': appearance,
+        'personality': personality,
+        'stats': stats,
+        'money': 100,
+        'mood': {'valence': valence, 'arousal': arousal},
+      };
+
       final created = await ref.read(characterProvider.notifier).createCharacter(
-            name: _nameController.text.trim(),
-            persona: _selectedPersona,
-            style: _selectedStyle,
+            payload: payload,
           );
 
       if (created != null) {
@@ -148,24 +131,10 @@ class _CharacterCreateScreenState extends ConsumerState<CharacterCreateScreen> {
                 style: TextStyle(color: PixPalTheme.textSecondary),
               ),
               const SizedBox(height: 16),
-              ..._personas.map((persona) => _buildPersonaOption(persona)),
+              _buildPersonalitySliders(),
               const SizedBox(height: 24),
 
-              // Style Selection
-              const Text(
-                'Art Style',
-                style: TextStyle(
-                  fontSize: 18,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-              const SizedBox(height: 8),
-              const Text(
-                'Choose the visual style for your character:',
-                style: TextStyle(color: PixPalTheme.textSecondary),
-              ),
-              const SizedBox(height: 16),
-              ..._styles.map((style) => _buildStyleOption(style)),
+              _buildAppearanceEditor(),
               const SizedBox(height: 32),
 
               // Create Button

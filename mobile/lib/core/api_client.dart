@@ -70,8 +70,10 @@ class ApiClient {
   }
 
   // Characters
-  Future<Response<dynamic>> createCharacter({required String name, String? persona, String? style}) {
-    return dio.post('/characters', data: {'name': name, 'persona': persona, 'style': style});
+  Future<Response<dynamic>> createCharacter({
+    required Map<String, dynamic> payload,
+  }) {
+    return dio.post('/characters', data: payload);
   }
 
   Future<Response<dynamic>> getCharacter(int id) {
@@ -79,8 +81,11 @@ class ApiClient {
   }
 
   // Chat
-  Future<Response<dynamic>> postChat({required int characterId, required List<Map<String, dynamic>> messages}) {
-    return dio.post('/chat/messages', data: {'character_id': characterId, 'messages': messages});
+  Future<Response<dynamic>> sendChat({required Map<String, dynamic> payload}) {
+    return dio.post('/chat/send', data: payload);
+  }
+  Future<Response<dynamic>> performActivity({required Map<String, dynamic> payload}) {
+    return dio.post('/activities/perform', data: payload);
   }
 
   // Games

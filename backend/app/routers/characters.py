@@ -1,12 +1,13 @@
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.database import get_db
 from app.models import Character, User
-from app.schemas import CharacterCreate, CharacterUpdate, CharacterResponse
+from app.schemas import CharacterCreate, CharacterUpdate, CharacterResponse, MoodModel
 from app.utils.auth import get_current_user_token
+from app.utils.mood import clamp_mood
 
 
 router = APIRouter()
@@ -27,7 +28,26 @@ async def _get_character_with_user(db: AsyncSession, character_id: int, user_id:
     )
 
 
-@router.post("/", response_model=CharacterResponse)
+
+def _to_character_response(char: Character) -> CharacterResponse:
+    return CharacterResponse(
+        id=char.id,
+        name=char.name,
+        appearance=char.appearance,
+        personality=char.personality,
+        stats=char.stats,
+        money=char.money,
+        mood=MoodModel(valence=char.mood_valence, arousal=char.mood_arousal),
+        portrait_main_url=char.portrait_main_url,
+        expressions=char.expressions,
+        pixel_sprite_url=char.pixel_sprite_url,
+        pixel_sprite_id=char.pixel_sprite_id,
+        created_at=char.created_at,
+        updated_at=char.updated_at,
+    )
+
+
+@router.post("/", response_model=CharacterResponse, status_code=status.HTTP_201_CREATED)
 async def create_character(
     req: CharacterCreate,
     db: AsyncSession = Depends(get_db),
@@ -38,23 +58,23 @@ async def create_character(
     if not user:
         raise HTTPException(status_code=401, detail="User not found")
     
+    mood_valence, mood_arousal = clamp_mood(req.mood.valence, req.mood.arousal)
     char = Character(
-        user_id=user.id, 
-        name=req.name, 
-        persona=req.persona or "friendly", 
-        style=req.style or "anime"
+        user_id=user.id,
+        name=req.name,
+        appearance=req.appearance.model_dump(by_alias=True),
+        personality=req.personality.model_dump(),
+        stats=req.stats.model_dump(),
+        money=req.money,
+        mood_valence=mood_valence,
+        mood_arousal=mood_arousal,
+        expressions={},
     )
     db.add(char)
     await db.commit()
     await db.refresh(char)
     
-    return CharacterResponse(
-        id=char.id, 
-        name=char.name, 
-        persona=char.persona, 
-        style=char.style,
-        created_at=char.created_at
-    )
+    return _to_character_response(char)
 
 
 @router.get("/{character_id}", response_model=CharacterResponse)
@@ -72,13 +92,7 @@ async def get_character(
     if not char:
         raise HTTPException(status_code=404, detail="Character not found")
     
-    return CharacterResponse(
-        id=char.id, 
-        name=char.name, 
-        persona=char.persona, 
-        style=char.style,
-        created_at=char.created_at
-    )
+    return _to_character_response(char)
 
 
 @router.patch("/{character_id}", response_model=CharacterResponse)
@@ -100,20 +114,22 @@ async def update_character(
     # Update only provided fields
     if req.name is not None:
         char.name = req.name
-    if req.persona is not None:
-        char.persona = req.persona
-    if req.style is not None:
-        char.style = req.style
+    if req.appearance is not None:
+        char.appearance = req.appearance.model_dump(by_alias=True)
+    if req.personality is not None:
+        char.personality = req.personality.model_dump()
+    if req.stats is not None:
+        char.stats = req.stats.model_dump()
+    if req.money is not None:
+        char.money = req.money
+    if req.mood is not None:
+        mood_valence, mood_arousal = clamp_mood(req.mood.valence, req.mood.arousal)
+        char.mood_valence = mood_valence
+        char.mood_arousal = mood_arousal
     
     await db.commit()
     await db.refresh(char)
     
-    return CharacterResponse(
-        id=char.id, 
-        name=char.name, 
-        persona=char.persona, 
-        style=char.style,
-        created_at=char.created_at
-    )
+    return _to_character_response(char)
 
 

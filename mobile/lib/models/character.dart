@@ -1,22 +1,32 @@
 class Character {
   final int id;
   final String name;
-  final String persona;
-  final String style;
-  final DateTime createdAt;
-  final String? avatarUrl;
-  final List<String>? expressionUrls;
+  final Map<String, dynamic> appearance;
+  final Map<String, dynamic> personality;
+  final Map<String, dynamic> stats;
+  final int money;
+  final double moodValence;
+  final double moodArousal;
+  final String? portraitUrl;
+  final Map<String, dynamic> expressions;
   final String? spriteSheetUrl;
   final Map<String, dynamic>? spriteMeta;
+  final DateTime createdAt;
+  final DateTime updatedAt;
 
   const Character({
     required this.id,
     required this.name,
-    required this.persona,
-    required this.style,
+    required this.appearance,
+    required this.personality,
+    required this.stats,
+    required this.money,
+    required this.moodValence,
+    required this.moodArousal,
+    required this.expressions,
     required this.createdAt,
-    this.avatarUrl,
-    this.expressionUrls,
+    required this.updatedAt,
+    this.portraitUrl,
     this.spriteSheetUrl,
     this.spriteMeta,
   });
@@ -25,81 +35,56 @@ class Character {
     return Character(
       id: json['id'] as int,
       name: json['name'] as String,
-      persona: json['persona'] as String,
-      style: json['style'] as String,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      avatarUrl: json['avatar_url'] as String?,
-      expressionUrls: (json['expression_urls'] as List?)?.map((e) => e as String).toList(),
-      spriteSheetUrl: json['sprite_sheet_url'] as String?,
+      appearance: Map<String, dynamic>.from(json['appearance'] as Map),
+      personality: Map<String, dynamic>.from(json['personality'] as Map),
+      stats: Map<String, dynamic>.from(json['stats'] as Map),
+      money: json['money'] as int,
+      moodValence: (json['mood']['valence'] as num).toDouble(),
+      moodArousal: (json['mood']['arousal'] as num).toDouble(),
+      portraitUrl: json['portrait_main_url'] as String?,
+      expressions: Map<String, dynamic>.from(json['expressions'] as Map),
+      spriteSheetUrl: json['pixel_sprite_url'] as String?,
       spriteMeta: json['sprite_meta'] as Map<String, dynamic>?,
+      createdAt: DateTime.parse(json['created_at'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String),
     );
-  }
-
-  Map<String, dynamic> toJson() {
-    return {
-      'id': id,
-      'name': name,
-      'persona': persona,
-      'style': style,
-      'created_at': createdAt.toIso8601String(),
-      'avatar_url': avatarUrl,
-      'expression_urls': expressionUrls,
-      'sprite_sheet_url': spriteSheetUrl,
-      'sprite_meta': spriteMeta,
-    };
   }
 
   Character copyWith({
     int? id,
     String? name,
-    String? persona,
-    String? style,
-    DateTime? createdAt,
-    String? avatarUrl,
-    List<String>? expressionUrls,
+    Map<String, dynamic>? appearance,
+    Map<String, dynamic>? personality,
+    Map<String, dynamic>? stats,
+    int? money,
+    double? moodValence,
+    double? moodArousal,
+    String? portraitUrl,
+    Map<String, dynamic>? expressions,
     String? spriteSheetUrl,
     Map<String, dynamic>? spriteMeta,
+    DateTime? createdAt,
+    DateTime? updatedAt,
   }) {
     return Character(
       id: id ?? this.id,
       name: name ?? this.name,
-      persona: persona ?? this.persona,
-      style: style ?? this.style,
-      createdAt: createdAt ?? this.createdAt,
-      avatarUrl: avatarUrl ?? this.avatarUrl,
-      expressionUrls: expressionUrls ?? this.expressionUrls,
+      appearance: appearance ?? this.appearance,
+      personality: personality ?? this.personality,
+      stats: stats ?? this.stats,
+      money: money ?? this.money,
+      moodValence: moodValence ?? this.moodValence,
+      moodArousal: moodArousal ?? this.moodArousal,
+      portraitUrl: portraitUrl ?? this.portraitUrl,
+      expressions: expressions ?? this.expressions,
       spriteSheetUrl: spriteSheetUrl ?? this.spriteSheetUrl,
       spriteMeta: spriteMeta ?? this.spriteMeta,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
-  String get personaDescription {
-    switch (persona.toLowerCase()) {
-      case 'friendly':
-        return 'A warm, caring companion who loves to chat and support you';
-      case 'playful':
-        return 'An energetic, fun-loving friend who loves games and adventures';
-      case 'caring':
-        return 'A gentle, nurturing companion who always puts your wellbeing first';
-      case 'energetic':
-        return 'A high-energy, enthusiastic friend who\'s always ready for action';
-      default:
-        return 'A unique companion with their own special personality';
-    }
-  }
-
-  String get styleDescription {
-    switch (style.toLowerCase()) {
-      case 'anime':
-        return 'Japanese animation style with big eyes and expressive features';
-      case 'realistic':
-        return 'Photorealistic style that looks like a real person';
-      case 'cartoon':
-        return 'Western cartoon style with bold colors and simple shapes';
-      case 'pixel_art':
-        return 'Retro pixel art style with blocky, pixelated graphics';
-      default:
-        return 'A unique artistic style';
-    }
+  String get currentExpressionUrl {
+    return portraitUrl ?? expressions['neutral'] as String? ?? '';
   }
 }

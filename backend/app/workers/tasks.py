@@ -1,49 +1,65 @@
 from __future__ import annotations
 
-import time
 import asyncio
 from typing import Dict, Any
+
 from app.services.ai.ai_client import AIClient
+
+
+async def _generate_avatar(payload: Dict[str, Any]) -> Dict[str, Any]:
+    character_id = payload.get("character_id")
+    name = payload.get("name", "Character")
+    persona = payload.get("persona", "friendly")
+    style = payload.get("style", "anime")
+    prompt = payload.get("prompt")
+
+    ai_client = AIClient()
+    try:
+        result = await ai_client.generate_avatar(
+            character_id=character_id,
+            name=name,
+            persona=persona,
+            style=style,
+            prompt=prompt,
+        )
+    finally:
+        await ai_client.aclose()
+    return result
+
+
+async def _generate_sprite(payload: Dict[str, Any]) -> Dict[str, Any]:
+    character_id = payload.get("character_id")
+    name = payload.get("name", "Character")
+    persona = payload.get("persona", "friendly")
+    style = payload.get("style", "pixel_art")
+
+    ai_client = AIClient()
+    try:
+        result = await ai_client.generate_sprite(
+            character_id=character_id,
+            name=name,
+            persona=persona,
+            style=style,
+        )
+    finally:
+        await ai_client.aclose()
+    return result
 
 
 def process_avatar_job(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Process avatar generation job using AI service"""
     try:
-        # Simulate some processing time
-        time.sleep(1)
-        
-        # Extract payload data
-        character_id = payload.get("character_id", 1)
-        name = payload.get("name", "Character")
-        persona = payload.get("persona", "friendly")
-        style = payload.get("style", "anime")
-        prompt = payload.get("prompt")
-        
-        # Call AI service synchronously (in production, this would be async)
-        ai_client = AIClient()
-        
-        # Use asyncio.run to call async method from sync context
-        result = asyncio.run(ai_client.generate_avatar(
-            character_id=character_id,
-            name=name,
-            persona=persona,
-            style=style,
-            prompt=prompt
-        ))
-        
-        return result
-        
+        return asyncio.run(_generate_avatar(payload))
     except Exception as e:
-        # Return fallback data if AI service fails
         return {
-            "main_image_url": f"https://placehold.co/512x512/png?text=Avatar+{payload.get('character_id', 1)}",
+            "main_image_url": f"https://placehold.co/512x512/png?text=Avatar+{payload.get('character_id', 'x')}",
             "expressions": [
                 f"https://placehold.co/256x256/png?text=Happy+{payload.get('name', 'Character')}",
                 f"https://placehold.co/256x256/png?text=Sad+{payload.get('name', 'Character')}",
                 f"https://placehold.co/256x256/png?text=Angry+{payload.get('name', 'Character')}",
             ],
             "metadata": {
-                "character_id": payload.get("character_id", 1),
+                "character_id": payload.get("character_id"),
                 "style": payload.get("style", "anime"),
                 "persona": payload.get("persona", "friendly"),
                 "generation_method": "fallback",
@@ -55,34 +71,12 @@ def process_avatar_job(payload: Dict[str, Any]) -> Dict[str, Any]:
 def process_sprite_job(payload: Dict[str, Any]) -> Dict[str, Any]:
     """Process sprite generation job using AI service"""
     try:
-        # Simulate some processing time
-        time.sleep(1)
-        
-        # Extract payload data
-        character_id = payload.get("character_id", 1)
-        name = payload.get("name", "Character")
-        persona = payload.get("persona", "friendly")
-        style = payload.get("style", "pixel_art")
-        
-        # Call AI service synchronously
-        ai_client = AIClient()
-        
-        # Use asyncio.run to call async method from sync context
-        result = asyncio.run(ai_client.generate_sprite(
-            character_id=character_id,
-            name=name,
-            persona=persona,
-            style=style
-        ))
-        
-        return result
-        
+        return asyncio.run(_generate_sprite(payload))
     except Exception as e:
-        # Return fallback data if AI service fails
         return {
-            "sprite_sheet_url": f"https://placehold.co/256x256/png?text=Sprite+{payload.get('character_id', 1)}",
+            "sprite_sheet_url": f"https://placehold.co/256x256/png?text=Sprite+{payload.get('character_id', 'x')}",
             "metadata": {
-                "character_id": payload.get("character_id", 1),
+                "character_id": payload.get("character_id"),
                 "name": payload.get("name", "Character"),
                 "persona": payload.get("persona", "friendly"),
                 "style": payload.get("style", "pixel_art"),

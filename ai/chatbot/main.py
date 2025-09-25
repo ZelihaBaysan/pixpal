@@ -1,12 +1,14 @@
-import asyncio
-import json
-from typing import Dict, List, Any
+from __future__ import annotations
+
+from typing import Dict, Any
+
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
-import httpx
+from pydantic import BaseModel, field_validator
 import torch
-from transformers import AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig
+from transformers import AutoTokenizer, AutoModelForCausalLM
 import logging
+
+from pipeline import analyze_tone, mood_delta_for_tone, expression_for_tone, compose_reply, infer_persona
 
 # Configure logging
 logging.basicConfig(level=logging.INFO)
@@ -19,14 +21,36 @@ tokenizer = None
 model = None
 
 
+class CharacterPayload(BaseModel):
+    id: int
+    name: str
+    appearance: Dict[str, Any]
+    personality: Dict[str, float]
+
+
 class ChatRequest(BaseModel):
-    character_id: int
-    persona: str
-    messages: List[Dict[str, str]]
+    character: CharacterPayload
+    mood: Dict[str, float]
+    stats: Dict[str, Any]
+    bars: Dict[str, Any]
+    message: str
+    session_id: int
+    user_id: int
+    language: str = "tr"
+
+    @field_validator("message")
+    @classmethod
+    def validate_message(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Mesaj boş olamaz")
+        return v
 
 
 class ChatResponse(BaseModel):
     reply: str
+    mood_delta: Dict[str, float]
+    tone: str
+    expression: str
 
 
 class HealthResponse(BaseModel):
@@ -64,7 +88,7 @@ def load_llama_model():
         tokenizer = None
         model = None
 
-def generate_response(messages: List[Dict[str, str]], persona: str) -> str:
+def generate_response(prompt: str) -> str:
     """Generate response using AI model"""
     global tokenizer, model
     
@@ -72,26 +96,6 @@ def generate_response(messages: List[Dict[str, str]], persona: str) -> str:
         raise Exception("Model not loaded")
     
     try:
-        # Get last user message
-        last_user_message = ""
-        for msg in reversed(messages):
-            if msg["role"] == "user":
-                last_user_message = msg["content"]
-                break
-        
-        if not last_user_message:
-            last_user_message = "Hello!"
-        
-        # Create persona-based prompt
-        persona_prompts = {
-            "friendly": f"You are a friendly, warm AI companion. Respond warmly and supportively to: {last_user_message}",
-            "playful": f"You are a playful, fun AI companion. Respond enthusiastically and playfully to: {last_user_message}",
-            "caring": f"You are a caring, nurturing AI companion. Respond with empathy and care to: {last_user_message}",
-            "energetic": f"You are an energetic, enthusiastic AI companion. Respond with excitement and energy to: {last_user_message}"
-        }
-        
-        prompt = persona_prompts.get(persona.lower(), persona_prompts["friendly"])
-        
         # Tokenize and generate
         inputs = tokenizer.encode(prompt, return_tensors="pt", truncation=True, max_length=512)
         
@@ -150,32 +154,57 @@ async def health_check():
 
 @app.post("/chat", response_model=ChatResponse)
 async def chat_with_character(request: ChatRequest):
-    """
-    Generate a response for a character using AI model based on their persona and conversation history.
-    """
     try:
         if model is None:
             raise HTTPException(status_code=503, detail="AI model not loaded")
-        
-        # Generate response using AI model
-        reply = generate_response(request.messages, request.persona)
-        
-        return ChatResponse(reply=reply)
+
+        persona_name = infer_persona(request.character.personality)
+        tone = analyze_tone(request.message)
+        mood_delta = mood_delta_for_tone(tone)
+        expression = expression_for_tone(tone)
+
+        prompt = (
+            f"You are {request.character.name}, a {persona_name} companion. "
+            f"Current mood valence {request.mood.get('valence', 0):.2f}, arousal {request.mood.get('arousal', 0.5):.2f}. "
+            f"Respond in {request.language} with empathy. User said: {request.message}"
+        )
+
+        ai_reply = generate_response(prompt)
+
+        if not ai_reply:
+            ai_reply = compose_reply(
+                request.character.name,
+                tone,
+                persona_name,
+                request.message,
+                request.language,
+            )
+
+        return ChatResponse(
+            reply=ai_reply,
+            mood_delta=mood_delta,
+            tone=tone,
+            expression=expression,
+        )
         
     except Exception as e:
         logger.error(f"Chat generation failed: {e}")
-        # Fallback to simple response
-        last_user_message = ""
-        for msg in reversed(request.messages):
-            if msg["role"] == "user":
-                last_user_message = msg["content"]
-                break
-        
-        if not last_user_message:
-            last_user_message = "Hello!"
-        
-        fallback_reply = f"I'm here for you! {last_user_message} means a lot to me. Let's keep talking!"
-        return ChatResponse(reply=fallback_reply)
+        tone = analyze_tone(request.message)
+        mood_delta = mood_delta_for_tone(tone)
+        expression = expression_for_tone(tone)
+        fallback_reply = compose_reply(
+            request.character.name,
+            tone,
+            infer_persona(request.character.personality),
+            request.message,
+            request.language,
+        )
+        return ChatResponse(
+            reply=fallback_reply,
+            mood_delta=mood_delta,
+            tone=tone,
+            expression=expression,
+        )
 
 
 @app.post("/generate-persona", response_model=Dict[str, Any])

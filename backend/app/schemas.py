@@ -3,6 +3,25 @@ from typing import Optional, List, Literal, Dict, Any
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
+# Helpers
+class MoodModel(BaseModel):
+    valence: float = Field(ge=-1.0, le=1.0)
+    arousal: float = Field(ge=0.0, le=1.0)
+
+
+class MoodDelta(BaseModel):
+    valence_delta: float = Field(ge=-1.0, le=1.0)
+    arousal_delta: float = Field(ge=-1.0, le=1.0)
+
+
+class BarsModel(BaseModel):
+    hunger: int = Field(ge=0, le=100)
+    sleep: int = Field(ge=0, le=100)
+    cleanliness: int = Field(ge=0, le=100)
+    mood: int = Field(ge=0, le=100)
+    money: int
+
+
 # Auth Schemas
 class RegisterRequest(BaseModel):
     email: EmailStr
@@ -20,52 +39,130 @@ class AuthResponse(BaseModel):
 
 
 # Character Schemas
+class AppearanceModel(BaseModel):
+    hair: Optional[str] = None
+    eyes: Optional[str] = None
+    skin_tone: Optional[str] = Field(default=None, alias="skinTone")
+    clothing: Optional[str] = None
+    accessories: Optional[List[str]] = None
+
+
+class PersonalityModel(BaseModel):
+    openness: float = Field(ge=0.0, le=1.0)
+    agreeableness: float = Field(ge=0.0, le=1.0)
+    neuroticism: float = Field(ge=0.0, le=1.0)
+    extraversion: float = Field(ge=0.0, le=1.0)
+    conscientiousness: float = Field(ge=0.0, le=1.0)
+
+
+class StatsModel(BaseModel):
+    hunger: int = Field(ge=0, le=100)
+    sleep: int = Field(ge=0, le=100)
+    cleanliness: int = Field(ge=0, le=100)
+
+
 class CharacterCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    persona: Optional[str] = Field(default="friendly", max_length=100)
-    style: Optional[str] = Field(default="anime", max_length=100)
+    appearance: AppearanceModel
+    personality: PersonalityModel
+    stats: StatsModel = Field(default_factory=lambda: StatsModel(hunger=60, sleep=60, cleanliness=60))
+    money: int = Field(default=100, ge=0)
+    mood: MoodModel = Field(default_factory=lambda: MoodModel(valence=0.0, arousal=0.4))
 
 
 class CharacterUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
-    persona: Optional[str] = Field(None, max_length=100)
-    style: Optional[str] = Field(None, max_length=100)
+    appearance: Optional[AppearanceModel] = None
+    personality: Optional[PersonalityModel] = None
+    stats: Optional[StatsModel] = None
+    money: Optional[int] = Field(default=None, ge=0)
+    mood: Optional[MoodModel] = None
+
+
+class ExpressionResponse(BaseModel):
+    neutral: Optional[str] = None
+    happy: Optional[str] = None
+    sad: Optional[str] = None
+    angry: Optional[str] = None
+    surprised: Optional[str] = None
+    embarrassed: Optional[str] = None
 
 
 class CharacterResponse(BaseModel):
     id: int
     name: str
-    persona: str
-    style: str
+    appearance: Dict[str, Any]
+    personality: Dict[str, Any]
+    stats: Dict[str, Any]
+    money: int
+    mood: MoodModel
+    portrait_main_url: Optional[str] = None
+    expressions: Dict[str, Any]
+    pixel_sprite_url: Optional[str] = None
+    pixel_sprite_id: Optional[str] = None
     created_at: datetime
+    updated_at: datetime
 
     class Config:
         from_attributes = True
 
 
 # Chat Schemas
-class ChatMessage(BaseModel):
-    role: Literal["user", "assistant", "system"]
-    content: str = Field(min_length=1, max_length=2000, description="Message content")
-    
-    @field_validator('content')
+class ChatMessageIn(BaseModel):
+    sender: Literal["user", "ai", "system"]
+    text: str = Field(min_length=1, max_length=4000, description="Message content")
+
+    @field_validator("text")
     @classmethod
-    def validate_content(cls, v):
+    def validate_text(cls, v: str) -> str:
         if not v or not v.strip():
-            raise ValueError('Message content cannot be empty')
-        # Basic XSS protection
-        if '<script>' in v.lower() or 'javascript:' in v.lower():
-            raise ValueError('Invalid content detected')
+            raise ValueError("Message content cannot be empty")
+        if "<script>" in v.lower() or "javascript:" in v.lower():
+            raise ValueError("Invalid content detected")
         return v.strip()
 
 
 class ChatRequest(BaseModel):
     character_id: int
-    messages: List[ChatMessage]
+    session_id: Optional[int] = None
+    text: str = Field(min_length=1, max_length=4000)
+
+
+class ChatMessageOut(BaseModel):
+    id: int
+    sender: Literal["user", "ai", "system"]
+    text: str
+    mood_delta: Optional[MoodDelta] = None
+    expression_key: Optional[str] = None
+    created_at: datetime
+
+    class Config:
+        from_attributes = True
 
 
 class ChatResponse(BaseModel):
-    reply: str
+    session_id: int
+    reply: ChatMessageOut
+    mood: MoodModel
+    bars: BarsModel
+
+
+# Activity Schemas
+class ActivityRequest(BaseModel):
+    character_id: int
+    activity: Literal["bed", "kitchen", "shower", "game"]
+    animation: Optional[str] = None
+    bars: BarsModel
+
+
+class ActivityResponse(BaseModel):
+    character_id: int
+    activity: str
+    mood: MoodModel
+    mood_delta: MoodDelta
+    bars: BarsModel
+    animation: str
+    expression_key: str
 
 
 # Game Schemas

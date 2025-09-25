@@ -37,31 +37,18 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
     state = state.copyWith(isLoading: true, error: null);
 
     try {
-      // In a real app, you would load characters from the backend
-      // For now, we'll use empty list
-      state = state.copyWith(
-        isLoading: false,
-        characters: [],
-      );
+      // TODO: gerçek API çağrısı: final res = await api.listCharacters();
+      state = state.copyWith(isLoading: false, characters: []);
     } catch (e) {
-      state = state.copyWith(
-        isLoading: false,
-        error: e.toString(),
-      );
+      state = state.copyWith(isLoading: false, error: e.toString());
     }
   }
 
   Future<Character?> createCharacter({
-    required String name,
-    required String persona,
-    required String style,
+    required Map<String, dynamic> payload,
   }) async {
     try {
-      final response = await api.createCharacter(
-        name: name,
-        persona: persona,
-        style: style,
-      );
+      final response = await api.createCharacter(payload: payload);
 
       final data = Map<String, dynamic>.from(response.data as Map);
       final character = Character.fromJson(data);
@@ -83,8 +70,7 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
       final avatarJobRes = await api.createAiJob(type: 'avatar', payload: {
         'character_id': character.id,
         'name': character.name,
-        'persona': character.persona,
-        'style': character.style,
+        'appearance': character.appearance,
       });
       final avatarJob = Map<String, dynamic>.from(avatarJobRes.data as Map);
       final avatarJobId = (avatarJob['id'] ?? '').toString();
@@ -92,16 +78,15 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
       // Create sprite job
       final spriteJobRes = await api.createAiJob(type: 'sprite', payload: {
         'character_id': character.id,
-        'name': character.name,
-        'persona': character.persona,
-        'style': character.style,
+        'appearance': character.appearance,
       });
       final spriteJob = Map<String, dynamic>.from(spriteJobRes.data as Map);
       final spriteJobId = (spriteJob['id'] ?? '').toString();
 
       // Poll helper
-      Future<Map<String, dynamic>?> _pollJob(String jobId) async {
-        for (int i = 0; i < 30; i++) { // up to ~60s
+      Future<Map<String, dynamic>?> pollJob(String jobId) async {
+        for (int i = 0; i < 30; i++) {
+          // up to ~60s
           final res = await api.getAiJob(jobId);
           final data = Map<String, dynamic>.from(res.data as Map);
           final status = data['status'] as String?;
@@ -112,13 +97,15 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
         return null;
       }
 
-      final avatarResult = await _pollJob(avatarJobId);
-      final spriteResult = await _pollJob(spriteJobId);
+      final avatarResult = await pollJob(avatarJobId);
+      final spriteResult = await pollJob(spriteJobId);
 
       Character updated = character;
       if (avatarResult != null) {
         final avatarUrl = avatarResult['main_image_url'] as String?;
-        final expressions = (avatarResult['expressions'] as List?)?.map((e) => e as String).toList();
+        final expressions = (avatarResult['expressions'] as List?)
+            ?.map((e) => e as String)
+            .toList();
         updated = updated.copyWith(
           avatarUrl: avatarUrl,
           expressionUrls: expressions,
@@ -159,7 +146,8 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
     }
   }
 
-  Future<bool> updateCharacter(int id, {
+  Future<bool> updateCharacter(
+    int id, {
     String? name,
     String? persona,
     String? style,
@@ -194,7 +182,8 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
   }
 }
 
-final characterProvider = StateNotifierProvider<CharacterNotifier, CharacterState>((ref) {
+final characterProvider =
+    StateNotifierProvider<CharacterNotifier, CharacterState>((ref) {
   final api = ref.read(apiClientProvider);
   return CharacterNotifier(api);
 });
@@ -206,7 +195,8 @@ class AiJobState {
   final Map<String, dynamic>? result;
   const AiJobState({this.jobId, required this.status, this.result});
 
-  AiJobState copyWith({String? jobId, String? status, Map<String, dynamic>? result}) {
+  AiJobState copyWith(
+      {String? jobId, String? status, Map<String, dynamic>? result}) {
     return AiJobState(
       jobId: jobId ?? this.jobId,
       status: status ?? this.status,
@@ -223,7 +213,11 @@ class AiJobNotifier extends StateNotifier<AiJobState> {
   Future<void> createAvatarJob(Map<String, dynamic> payload) async {
     final res = await api.createAiJob(type: 'avatar', payload: payload);
     final data = Map<String, dynamic>.from(res.data as Map);
-    state = AiJobState(jobId: data['id'] as String?, status: data['status'] as String, result: data['result'] as Map<String, dynamic>?);
+    final jobId = data['id'];
+    state = AiJobState(
+        jobId: jobId?.toString(),
+        status: data['status'] as String,
+        result: data['result'] as Map<String, dynamic>?);
     if (state.status != 'done' && state.jobId != null) {
       _startPolling(state.jobId!);
     }
@@ -234,7 +228,9 @@ class AiJobNotifier extends StateNotifier<AiJobState> {
     _timer = Timer.periodic(const Duration(seconds: 2), (_) async {
       final res = await api.getAiJob(jobId);
       final data = Map<String, dynamic>.from(res.data as Map);
-      state = state.copyWith(status: data['status'] as String?, result: data['result'] as Map<String, dynamic>?);
+      state = state.copyWith(
+          status: data['status'] as String?,
+          result: data['result'] as Map<String, dynamic>?);
       if (state.status == 'done' || state.status == 'failed') {
         _timer?.cancel();
       }

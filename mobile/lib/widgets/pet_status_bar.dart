@@ -97,7 +97,7 @@ class PetStatusBar extends StatelessWidget {
               const SizedBox(width: 8),
               Expanded(
                 child: _MoodBar(
-                  value: petState.mood.valence,
+                  value: (petState.mood.valence * 50).toInt(),
                 ),
               ),
             ],

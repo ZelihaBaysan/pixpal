@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../models/character.dart';
 import '../providers/chat_provider.dart';
 import '../providers/pet_provider.dart';
-import '../theme/pix_pal_theme.dart';
+import '../theme/pixpal_theme.dart';
 import '../widgets/chat_bubble.dart';
 import '../widgets/pet_status_bar.dart';
 
@@ -94,15 +94,16 @@ class _ChatRoomScreenState extends ConsumerState<ChatRoomScreen> {
             petAsync.when(
               data: (petState) {
                 // Choose expression image by mood if available on character
-                String? exprUrl;
-                final expressions = widget.character.expressions;
+                String? exprUrl = widget.character.avatarUrl;
+                final expressionList = widget.character.expressionUrls ?? const <String>[];
                 final key = chatAsync.messages.isNotEmpty
                     ? chatAsync.messages.last.expressionKey
                     : null;
-                if (key != null && expressions.containsKey(key)) {
-                  exprUrl = expressions[key] as String?;
-                } else if (expressions.containsKey('neutral')) {
-                  exprUrl = expressions['neutral'] as String?;
+                if (key != null && expressionList.isNotEmpty) {
+                  // If we had keyed expressions we would map here; fallback to first
+                  exprUrl = expressionList.first;
+                } else if (exprUrl == null && expressionList.isNotEmpty) {
+                  exprUrl = expressionList.first;
                 }
 
                 ImageProvider? imgProvider;

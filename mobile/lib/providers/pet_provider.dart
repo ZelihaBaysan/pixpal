@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../core/api_client.dart';
 import '../models/pet_state.dart';
+import '../models/mood.dart';
 
 // Pet state notifier
 class PetNotifier extends StateNotifier<AsyncValue<PetState>> {

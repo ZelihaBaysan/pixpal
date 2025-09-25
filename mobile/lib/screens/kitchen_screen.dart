@@ -50,7 +50,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
     
     final petState = petAsync.value!;
     
-    if (petState.money < cost) {
+    if (petState.bars.money < cost) {
       _showNotEnoughMoneyDialog();
       return;
     }
@@ -233,7 +233,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
               child: ElevatedButton.icon(
                 onPressed: () => _showFoodMenu(),
                 icon: const Icon(Icons.restaurant),
-                label: Text("Feed Pet (${petState.hunger}%)"),
+                label: Text("Feed Pet (${petState.bars.hunger}%)"),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: PixPalTheme.secondaryColor,
                   foregroundColor: Colors.black,
@@ -267,7 +267,7 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
               child: Column(
                 children: [
                   Text(
-                    "Hunger: ${petState.hunger}% | Money: ${petState.money} coins",
+                    "Hunger: ${petState.bars.hunger}% | Money: ${petState.bars.money} coins",
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -275,11 +275,11 @@ class _KitchenScreenState extends ConsumerState<KitchenScreen>
                   ),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
-                    value: petState.hunger / 100,
+                    value: petState.bars.hunger / 100,
                     backgroundColor: PixPalTheme.textLight,
                     valueColor: AlwaysStoppedAnimation<Color>(PixPalTheme.secondaryColor),
                   ),
-                  if (petState.hunger < 30)
+                  if (petState.bars.hunger < 30)
                     Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(

@@ -73,7 +73,7 @@ class CharacterCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            character.persona.toUpperCase(),
+                            (character.persona ?? 'Unknown').toUpperCase(),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -92,7 +92,7 @@ class CharacterCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            character.style.toUpperCase(),
+                            (character.style ?? 'Default').toUpperCase(),
                             style: TextStyle(
                               fontSize: 10,
                               fontWeight: FontWeight.bold,
@@ -141,11 +141,11 @@ class CharacterCard extends StatelessWidget {
   }
 
   Color _getPersonaColor() {
-    return PixPalTheme.getPersonaColor(character.persona);
+    return PixPalTheme.getPersonaColor((character.persona ?? '')); 
   }
 
   Color _getStyleColor() {
-    switch (character.style.toLowerCase()) {
+    switch ((character.style ?? '').toLowerCase()) {
       case 'anime':
         return Colors.purple;
       case 'realistic':
@@ -160,7 +160,7 @@ class CharacterCard extends StatelessWidget {
   }
 
   String _getPersonaEmoji() {
-    switch (character.persona.toLowerCase()) {
+    switch ((character.persona ?? '').toLowerCase()) {
       case 'friendly':
         return '😊';
       case 'playful':

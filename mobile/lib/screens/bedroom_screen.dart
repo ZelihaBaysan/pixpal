@@ -96,9 +96,9 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                 return petAsync.when(
                   data: (petState) => Column(
                     children: [
-                      Text("Sleep: ${petState.sleep}%"),
+                      Text("Sleep: ${petState.bars.sleep}%"),
                       LinearProgressIndicator(
-                        value: petState.sleep / 100,
+                        value: petState.bars.sleep / 100,
                         backgroundColor: PixPalTheme.textLight,
                         valueColor: const AlwaysStoppedAnimation<Color>(
                             PixPalTheme.warningColor),
@@ -232,11 +232,11 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
               child: Container(
                 padding: const EdgeInsets.all(16),
                 child: ElevatedButton.icon(
-                  onPressed: petState.sleep >= 90 ? null : _startSleeping,
+                  onPressed: petState.bars.sleep >= 90 ? null : _startSleeping,
                   icon: const Icon(Icons.bedtime),
-                  label: Text(petState.sleep >= 90
+                  label: Text(petState.bars.sleep >= 90
                       ? "Well Rested!"
-                      : "Sleep (${petState.sleep}%)"),
+                      : "Sleep (${petState.bars.sleep}%)"),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: PixPalTheme.warningColor,
                     foregroundColor: Colors.black,
@@ -270,7 +270,7 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
               child: Column(
                 children: [
                   Text(
-                    "Sleep Status: ${petState.sleep}%",
+                    "Sleep Status: ${petState.bars.sleep}%",
                     style: const TextStyle(
                       fontSize: 16,
                       fontWeight: FontWeight.bold,
@@ -278,12 +278,12 @@ class _BedroomScreenState extends ConsumerState<BedroomScreen>
                   ),
                   const SizedBox(height: 8),
                   LinearProgressIndicator(
-                    value: petState.sleep / 100,
+                    value: petState.bars.sleep / 100,
                     backgroundColor: PixPalTheme.textLight,
                     valueColor: const AlwaysStoppedAnimation<Color>(
                         PixPalTheme.warningColor),
                   ),
-                  if (petState.sleep < 30)
+                  if (petState.bars.sleep < 30)
                     const Padding(
                       padding: EdgeInsets.only(top: 8),
                       child: Text(

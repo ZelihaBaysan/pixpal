@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/game_provider.dart';
 import '../widgets/game_hud.dart';
 import '../models/character.dart';
+import '../theme/pixpal_theme.dart';
 
 class GameScreen extends ConsumerStatefulWidget {
   final int characterId;

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/pet_state.dart';
 import '../models/mood.dart';
-import 'package:pix_pal/pix_pal.dart';
+import '../theme/pixpal_theme.dart';
 
 class PetStatusBar extends StatelessWidget {
   final PetState petState;

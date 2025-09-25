@@ -7,10 +7,12 @@ class Character {
   final int money;
   final double moodValence;
   final double moodArousal;
-  final String? portraitUrl;
-  final Map<String, dynamic> expressions;
+  final String? avatarUrl;
+  final List<String>? expressionUrls;
   final String? spriteSheetUrl;
   final Map<String, dynamic>? spriteMeta;
+  final String? persona;
+  final String? style;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -23,30 +25,35 @@ class Character {
     required this.money,
     required this.moodValence,
     required this.moodArousal,
-    required this.expressions,
     required this.createdAt,
     required this.updatedAt,
-    this.portraitUrl,
+    this.avatarUrl,
+    this.expressionUrls,
     this.spriteSheetUrl,
     this.spriteMeta,
+    this.persona,
+    this.style,
   });
 
   factory Character.fromJson(Map<String, dynamic> json) {
+    final mood = json['mood'] as Map<String, dynamic>? ?? const {};
     return Character(
       id: json['id'] as int,
       name: json['name'] as String,
-      appearance: Map<String, dynamic>.from(json['appearance'] as Map),
-      personality: Map<String, dynamic>.from(json['personality'] as Map),
-      stats: Map<String, dynamic>.from(json['stats'] as Map),
-      money: json['money'] as int,
-      moodValence: (json['mood']['valence'] as num).toDouble(),
-      moodArousal: (json['mood']['arousal'] as num).toDouble(),
-      portraitUrl: json['portrait_main_url'] as String?,
-      expressions: Map<String, dynamic>.from(json['expressions'] as Map),
-      spriteSheetUrl: json['pixel_sprite_url'] as String?,
+      appearance: Map<String, dynamic>.from((json['appearance'] as Map? ) ?? const {}),
+      personality: Map<String, dynamic>.from((json['personality'] as Map? ) ?? const {}),
+      stats: Map<String, dynamic>.from((json['stats'] as Map? ) ?? const {}),
+      money: (json['money'] as num?)?.toInt() ?? 0,
+      moodValence: (mood['valence'] as num?)?.toDouble() ?? 0.0,
+      moodArousal: (mood['arousal'] as num?)?.toDouble() ?? 0.0,
+      avatarUrl: json['avatar_url'] as String? ?? json['portrait_main_url'] as String?,
+      expressionUrls: (json['expression_urls'] as List?)?.map((e) => e.toString()).toList(),
+      spriteSheetUrl: json['sprite_sheet_url'] as String? ?? json['pixel_sprite_url'] as String?,
       spriteMeta: json['sprite_meta'] as Map<String, dynamic>?,
-      createdAt: DateTime.parse(json['created_at'] as String),
-      updatedAt: DateTime.parse(json['updated_at'] as String),
+      persona: json['persona'] as String?,
+      style: json['style'] as String?,
+      createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
+      updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '') ?? DateTime.now(),
     );
   }
 
@@ -59,10 +66,12 @@ class Character {
     int? money,
     double? moodValence,
     double? moodArousal,
-    String? portraitUrl,
-    Map<String, dynamic>? expressions,
+    String? avatarUrl,
+    List<String>? expressionUrls,
     String? spriteSheetUrl,
     Map<String, dynamic>? spriteMeta,
+    String? persona,
+    String? style,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
@@ -75,16 +84,22 @@ class Character {
       money: money ?? this.money,
       moodValence: moodValence ?? this.moodValence,
       moodArousal: moodArousal ?? this.moodArousal,
-      portraitUrl: portraitUrl ?? this.portraitUrl,
-      expressions: expressions ?? this.expressions,
+      avatarUrl: avatarUrl ?? this.avatarUrl,
+      expressionUrls: expressionUrls ?? this.expressionUrls,
       spriteSheetUrl: spriteSheetUrl ?? this.spriteSheetUrl,
       spriteMeta: spriteMeta ?? this.spriteMeta,
+      persona: persona ?? this.persona,
+      style: style ?? this.style,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 
   String get currentExpressionUrl {
-    return portraitUrl ?? expressions['neutral'] as String? ?? '';
+    if (avatarUrl != null && avatarUrl!.isNotEmpty) return avatarUrl!;
+    if (expressionUrls != null && expressionUrls!.isNotEmpty) {
+      return expressionUrls!.first;
+    }
+    return '';
   }
 }

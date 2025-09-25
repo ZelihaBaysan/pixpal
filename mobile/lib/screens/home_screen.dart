@@ -15,6 +15,8 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
+  int _currentIndex = 0;
+  final List<Widget> _screens = const <Widget>[]; // Placeholder sections
   @override
   Widget build(BuildContext context) {
     final characters = ref.watch(characterProvider).characters;
@@ -91,74 +93,6 @@ class _EmptyCharacterState extends StatelessWidget {
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-  @override
-  Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
-
-    return Scaffold(
-      appBar: AppBar(
-        title: Row(
-          children: [
-            PixPalLogoSmall(
-              onTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text('🐾 PixPal - Your AI Virtual Friend! 🐾'),
-                    duration: Duration(seconds: 2),
-                  ),
-                );
-              },
-            ),
-            const SizedBox(width: 8),
-            const Text('PixPal'),
-          ],
-        ),
-        // Use default themed AppBar colors
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.logout),
-            onPressed: () {
-              ref.read(authProvider.notifier).logout();
-              Navigator.of(context).pushReplacementNamed('/login');
-            },
-          ),
-        ],
-      ),
-      body: _screens[_currentIndex],
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _currentIndex,
-        onTap: (index) {
-          setState(() {
-            _currentIndex = index;
-          });
-        },
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Characters',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.games),
-            label: 'Game',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.store),
-            label: 'Store',
-          ),
-        ],
       ),
     );
   }

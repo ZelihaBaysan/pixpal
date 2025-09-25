@@ -37,14 +37,28 @@ class ApiClient {
         if (e.response?.statusCode == 401) {
           onUnauthorized();
         }
-        // Add better error handling
+        // Map to a friendlier message without mutating final fields on DioException
+        String? friendlyMessage;
         if (e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.receiveTimeout) {
-          e.error = 'Connection timeout. Please check your internet connection.';
+          friendlyMessage = 'Connection timeout. Please check your internet connection.';
         } else if (e.type == DioExceptionType.connectionError) {
-          e.error = 'Unable to connect to server. Please try again later.';
+          friendlyMessage = 'Unable to connect to server. Please try again later.';
         }
-        handler.next(e);
+
+        if (friendlyMessage != null) {
+          final wrapped = DioException(
+            requestOptions: e.requestOptions,
+            response: e.response,
+            type: e.type,
+            error: e.error,
+            message: friendlyMessage,
+            stackTrace: e.stackTrace,
+          );
+          handler.next(wrapped);
+        } else {
+          handler.next(e);
+        }
       },
     ));
   }

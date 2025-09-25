@@ -7,6 +7,11 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
   final ApiClient api;
   final int characterId;
 
+  // Internal timestamps for simple decay simulation
+  DateTime _lastFed = DateTime.now();
+  DateTime _lastSlept = DateTime.now();
+  DateTime _lastShowered = DateTime.now();
+
   PetNotifier(this.api, this.characterId) : super(const AsyncValue.loading()) {
     fetchPetState();
   }
@@ -15,6 +20,9 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
     state = const AsyncValue.loading();
     try {
       // TODO: Backend'den gerçek statüler çekilecek.
+      _lastFed = DateTime.now();
+      _lastSlept = DateTime.now();
+      _lastShowered = DateTime.now();
       state = AsyncValue.data(
         PetState(
           characterId: characterId,
@@ -29,18 +37,22 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
 
   Future<void> feedPet(int foodValue) async {
     if (state.hasValue) {
-      final currentState = state.value!;
-      final newHunger = (currentState.hunger + foodValue).clamp(0, 100);
-      final newMood = currentState.mood + 5; // Feeding makes pet happier
-
-      final updatedState = currentState.copyWith(
+      final current = state.value!;
+      final newHunger = ((current.bars.hunger + foodValue).clamp(0, 100)) as int;
+      final updatedBars = Bars(
         hunger: newHunger,
-        mood: newMood.clamp(-50, 50),
-        lastFed: DateTime.now(),
-        currentRoom: "kitchen",
+        sleep: current.bars.sleep,
+        cleanliness: current.bars.cleanliness,
+        mood: current.bars.mood,
+        money: current.bars.money,
+      );
+      final newMood = Mood(
+        valence: (current.mood.valence + 0.1).clamp(-1.0, 1.0),
+        arousal: current.mood.arousal,
       );
 
-      state = AsyncValue.data(updatedState);
+      _lastFed = DateTime.now();
+      state = AsyncValue.data(current.copyWith(bars: updatedBars, mood: newMood));
 
       // TODO: Save to backend
       // await api.feedPet(characterId, foodValue);
@@ -49,18 +61,22 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
 
   Future<void> putToSleep() async {
     if (state.hasValue) {
-      final currentState = state.value!;
+      final current = state.value!;
       const newSleep = 100; // Full sleep
-      final newMood = currentState.mood + 3; // Sleeping makes pet happier
-
-      final updatedState = currentState.copyWith(
+      final updatedBars = Bars(
+        hunger: current.bars.hunger,
         sleep: newSleep,
-        mood: newMood.clamp(-50, 50),
-        lastSlept: DateTime.now(),
-        currentRoom: "bedroom",
+        cleanliness: current.bars.cleanliness,
+        mood: current.bars.mood,
+        money: current.bars.money,
+      );
+      final newMood = Mood(
+        valence: (current.mood.valence + 0.06).clamp(-1.0, 1.0),
+        arousal: (current.mood.arousal - 0.1).clamp(0.0, 1.0),
       );
 
-      state = AsyncValue.data(updatedState);
+      _lastSlept = DateTime.now();
+      state = AsyncValue.data(current.copyWith(bars: updatedBars, mood: newMood));
 
       // TODO: Save to backend
       // await api.putPetToSleep(characterId);
@@ -69,18 +85,22 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
 
   Future<void> giveShower() async {
     if (state.hasValue) {
-      final currentState = state.value!;
+      final current = state.value!;
       const newHygiene = 100; // Full cleanliness
-      final newMood = currentState.mood + 2; // Showering makes pet happier
-
-      final updatedState = currentState.copyWith(
-        hygiene: newHygiene,
-        mood: newMood.clamp(-50, 50),
-        lastShowered: DateTime.now(),
-        currentRoom: "bathroom",
+      final updatedBars = Bars(
+        hunger: current.bars.hunger,
+        sleep: current.bars.sleep,
+        cleanliness: newHygiene,
+        mood: current.bars.mood,
+        money: current.bars.money,
+      );
+      final newMood = Mood(
+        valence: (current.mood.valence + 0.04).clamp(-1.0, 1.0),
+        arousal: current.mood.arousal,
       );
 
-      state = AsyncValue.data(updatedState);
+      _lastShowered = DateTime.now();
+      state = AsyncValue.data(current.copyWith(bars: updatedBars, mood: newMood));
 
       // TODO: Save to backend
       // await api.givePetShower(characterId);
@@ -89,18 +109,21 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
 
   Future<void> playGame(int moneyEarned) async {
     if (state.hasValue) {
-      final currentState = state.value!;
-      final newMoney = currentState.money + moneyEarned;
-      final newMood =
-          currentState.mood + 10; // Playing games makes pet very happy
-
-      final updatedState = currentState.copyWith(
+      final current = state.value!;
+      final newMoney = current.bars.money + moneyEarned;
+      final updatedBars = Bars(
+        hunger: current.bars.hunger,
+        sleep: current.bars.sleep,
+        cleanliness: current.bars.cleanliness,
+        mood: current.bars.mood,
         money: newMoney,
-        mood: newMood.clamp(-50, 50),
-        currentRoom: "games",
+      );
+      final newMood = Mood(
+        valence: (current.mood.valence + 0.2).clamp(-1.0, 1.0),
+        arousal: (current.mood.arousal + 0.1).clamp(0.0, 1.0),
       );
 
-      state = AsyncValue.data(updatedState);
+      state = AsyncValue.data(current.copyWith(bars: updatedBars, mood: newMood));
 
       // TODO: Save to backend
       // await api.playGame(characterId, moneyEarned);
@@ -109,15 +132,12 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
 
   Future<void> chatWithPet(int moodChange) async {
     if (state.hasValue) {
-      final currentState = state.value!;
-      final newMood = (currentState.mood + moodChange).clamp(-50, 50);
-
-      final updatedState = currentState.copyWith(
-        mood: newMood,
-        currentRoom: "chat",
+      final current = state.value!;
+      final newMood = Mood(
+        valence: (current.mood.valence + (moodChange / 50)).clamp(-1.0, 1.0),
+        arousal: current.mood.arousal,
       );
-
-      state = AsyncValue.data(updatedState);
+      state = AsyncValue.data(current.copyWith(mood: newMood));
 
       // TODO: Save to backend
       // await api.updatePetMood(characterId, moodChange);
@@ -125,51 +145,43 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
   }
 
   Future<void> changeRoom(String room) async {
-    if (state.hasValue) {
-      final currentState = state.value!;
-      final updatedState = currentState.copyWith(currentRoom: room);
-      state = AsyncValue.data(updatedState);
-    }
+    // Room is not part of PetState model currently; no-op placeholder
   }
 
   // Auto-decrease stats over time
   void decreaseStatsOverTime() {
     if (state.hasValue) {
-      final currentState = state.value!;
+      final current = state.value!;
       final now = DateTime.now();
 
-      // Decrease hunger over time
-      final hoursSinceFed = now.difference(currentState.lastFed).inHours;
-      final newHunger =
-          (currentState.hunger - (hoursSinceFed * 2)).clamp(0, 100);
+      final hoursSinceFed = now.difference(_lastFed).inHours;
+      final newHunger = ((current.bars.hunger - (hoursSinceFed * 2)).clamp(0, 100)) as int;
 
-      // Decrease sleep over time
-      final hoursSinceSlept = now.difference(currentState.lastSlept).inHours;
-      final newSleep =
-          (currentState.sleep - (hoursSinceSlept * 1)).clamp(0, 100);
+      final hoursSinceSlept = now.difference(_lastSlept).inHours;
+      final newSleep = ((current.bars.sleep - (hoursSinceSlept * 1)).clamp(0, 100)) as int;
 
-      // Decrease hygiene over time
-      final hoursSinceShowered =
-          now.difference(currentState.lastShowered).inHours;
-      final newHygiene =
-          (currentState.hygiene - (hoursSinceShowered * 1)).clamp(0, 100);
+      final hoursSinceShowered = now.difference(_lastShowered).inHours;
+      final newHygiene = ((current.bars.cleanliness - (hoursSinceShowered * 1)).clamp(0, 100)) as int;
 
-      // Adjust mood based on other stats
-      int moodAdjustment = 0;
-      if (newHunger < 30) moodAdjustment -= 5;
-      if (newSleep < 30) moodAdjustment -= 3;
-      if (newHygiene < 30) moodAdjustment -= 2;
+      int moodPenalty = 0;
+      if (newHunger < 30) moodPenalty -= 5;
+      if (newSleep < 30) moodPenalty -= 3;
+      if (newHygiene < 30) moodPenalty -= 2;
 
-      final newMood = (currentState.mood + moodAdjustment).clamp(-50, 50);
-
-      final updatedState = currentState.copyWith(
-        hunger: newHunger,
-        sleep: newSleep,
-        hygiene: newHygiene,
-        mood: newMood,
+      final newMood = Mood(
+        valence: (current.mood.valence + (moodPenalty / 50)).clamp(-1.0, 1.0),
+        arousal: current.mood.arousal,
       );
 
-      state = AsyncValue.data(updatedState);
+      final updatedBars = Bars(
+        hunger: newHunger,
+        sleep: newSleep,
+        cleanliness: newHygiene,
+        mood: current.bars.mood,
+        money: current.bars.money,
+      );
+
+      state = AsyncValue.data(current.copyWith(bars: updatedBars, mood: newMood));
     }
   }
 }

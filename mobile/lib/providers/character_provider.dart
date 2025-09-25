@@ -102,9 +102,9 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
 
       Character updated = character;
       if (avatarResult != null) {
-        final avatarUrl = avatarResult['main_image_url'] as String?;
+        final avatarUrl = avatarResult['main_image_url'] as String? ?? avatarResult['avatar_url'] as String?;
         final expressions = (avatarResult['expressions'] as List?)
-            ?.map((e) => e as String)
+            ?.map((e) => e.toString())
             .toList();
         updated = updated.copyWith(
           avatarUrl: avatarUrl,

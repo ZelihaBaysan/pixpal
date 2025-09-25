@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/chat_message.dart';
 import '../models/pet_state.dart';
-import 'package:pix_pal/theme/pix_pal_theme.dart';
+import '../theme/pixpal_theme.dart';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;

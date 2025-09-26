@@ -50,10 +50,10 @@ class _StoreScreenState extends ConsumerState<StoreScreen> {
       // In a real app, this would integrate with Google Play Billing or App Store
       // For now, we'll simulate a purchase
       await ref.read(apiClientProvider).verifyPurchase(
-        platform: 'android', // Would be dynamic in real app
-        receipt: 'receipt_${DateTime.now().millisecondsSinceEpoch}',
-        itemId: item.id,
-      );
+            platform: 'android', // Would be dynamic in real app
+            receipt: 'receipt_${DateTime.now().millisecondsSinceEpoch}',
+            itemId: item.id,
+          );
 
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -235,7 +235,7 @@ class _StoreItemCard extends StatelessWidget {
                   children: [
                     Text(
                       '${item.price.toStringAsFixed(2)} ${item.currency}',
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.bold,
                         color: PixPalTheme.accentColor,
@@ -363,7 +363,7 @@ class _ErrorWidget extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             error,
-            style: TextStyle(
+            style: const TextStyle(
               fontSize: 16,
               color: PixPalTheme.textSecondary,
             ),

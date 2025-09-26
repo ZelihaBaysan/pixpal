@@ -48,7 +48,8 @@ class GameHud extends StatelessWidget {
                   color: Colors.white.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.favorite, color: Colors.white, size: 20),
+                child:
+                    const Icon(Icons.favorite, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -60,17 +61,19 @@ class GameHud extends StatelessWidget {
                       children: [
                         Text(
                           'Health',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
                         Text(
                           '$hp/100',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                       ],
                     ),
@@ -89,8 +92,12 @@ class GameHud extends StatelessWidget {
                             borderRadius: BorderRadius.circular(4),
                             gradient: LinearGradient(
                               colors: [
-                                hp > 50 ? PixPalTheme.accentColor : PixPalTheme.errorColor,
-                                hp > 50 ? PixPalTheme.accentColor.withOpacity(0.8) : PixPalTheme.errorColor.withOpacity(0.8),
+                                hp > 50
+                                    ? PixPalTheme.accentColor
+                                    : PixPalTheme.errorColor,
+                                hp > 50
+                                    ? PixPalTheme.accentColor.withOpacity(0.8)
+                                    : PixPalTheme.errorColor.withOpacity(0.8),
                               ],
                             ),
                           ),
@@ -102,9 +109,9 @@ class GameHud extends StatelessWidget {
               ),
             ],
           ),
-          
+
           const SizedBox(height: 16),
-          
+
           // Energy Bar
           Row(
             children: [
@@ -114,7 +121,8 @@ class GameHud extends StatelessWidget {
                   color: Colors.white.withOpacity(0.2),
                   shape: BoxShape.circle,
                 ),
-                child: const Icon(Icons.flash_on, color: Colors.white, size: 20),
+                child:
+                    const Icon(Icons.flash_on, color: Colors.white, size: 20),
               ),
               const SizedBox(width: 12),
               Expanded(
@@ -126,17 +134,19 @@ class GameHud extends StatelessWidget {
                       children: [
                         Text(
                           'Energy',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.w600,
+                                  ),
                         ),
                         Text(
                           '$energy/100',
-                          style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
+                          style:
+                              Theme.of(context).textTheme.titleSmall?.copyWith(
+                                    color: Colors.white,
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
                       ],
                     ),
@@ -168,7 +178,7 @@ class GameHud extends StatelessWidget {
               ),
             ],
           ),
-          
+
           // Cooldown Status
           if (cooldownUntil != null && cooldownUntil! > 0) ...[
             const SizedBox(height: 12),
@@ -186,9 +196,9 @@ class GameHud extends StatelessWidget {
                   Text(
                     'Resting: ${_formatCooldown(cooldownUntil)}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: Colors.white,
-                      fontWeight: FontWeight.w500,
-                    ),
+                          color: Colors.white,
+                          fontWeight: FontWeight.w500,
+                        ),
                   ),
                 ],
               ),
@@ -264,9 +274,9 @@ class GameHUD extends StatelessWidget {
                       children: [
                         const Icon(Icons.favorite, color: Colors.red, size: 16),
                         const SizedBox(width: 4),
-                        Text(
+                        const Text(
                           'HP',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -302,11 +312,12 @@ class GameHUD extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        const Icon(Icons.flash_on, color: Colors.yellow, size: 16),
+                        const Icon(Icons.flash_on,
+                            color: Colors.yellow, size: 16),
                         const SizedBox(width: 4),
-                        Text(
+                        const Text(
                           'Energy',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: Colors.white,
                             fontSize: 12,
                             fontWeight: FontWeight.w500,
@@ -373,19 +384,19 @@ class GameHUD extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               if (hp < 20)
-                _StatusIndicator(
+                const _StatusIndicator(
                   icon: Icons.warning,
                   text: 'Low HP',
                   color: Colors.red,
                 ),
               if (energy < 20)
-                _StatusIndicator(
+                const _StatusIndicator(
                   icon: Icons.battery_alert,
                   text: 'Low Energy',
                   color: Colors.orange,
                 ),
               if (hp > 80 && energy > 80)
-                _StatusIndicator(
+                const _StatusIndicator(
                   icon: Icons.star,
                   text: 'Great!',
                   color: Colors.green,

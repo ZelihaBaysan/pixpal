@@ -22,7 +22,8 @@ pixel_pipe = None
 class SpriteRequest(BaseModel):
     character_id: int
     name: str
-    persona: str
+    personality_description: str
+    appearance_description: str
     style: str = "pixel_art"
     animation_type: str = "basic"
 
@@ -145,18 +146,10 @@ async def generate_sprite(request: SpriteRequest):
             raise HTTPException(status_code=503, detail="AI model not loaded")
         
         # Generate sprite based on character attributes
-        base_prompt = f"Pixel art character {request.name}, {request.persona} personality, {request.style} style"
+        base_prompt = f"Pixel art character {request.name}. Personality: {request.personality_description}. Appearance: {request.appearance_description}"
         
-        # Add persona-based color schemes
-        color_schemes = {
-            "friendly": "warm colors, soft pastels, gentle tones",
-            "playful": "bright colors, vibrant palette, cheerful hues",
-            "caring": "gentle colors, muted tones, soothing palette",
-            "energetic": "bold colors, high contrast, dynamic shades"
-        }
-        
-        color_desc = color_schemes.get(request.persona.lower(), "warm colors")
-        full_prompt = f"{base_prompt}, {color_desc}"
+        # Add pixel art specific styling
+        full_prompt = f"{base_prompt}, {request.style} style, 8-bit graphics, retro game character, clean pixel art"
         
         try:
             # Generate sprite sheet

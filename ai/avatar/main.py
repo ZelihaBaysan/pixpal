@@ -24,8 +24,8 @@ pipe = None
 class AvatarRequest(BaseModel):
     character_id: int
     name: str
-    persona: str
-    style: str
+    personality_description: str
+    appearance_description: str
     prompt: Optional[str] = None
 
 
@@ -144,20 +144,11 @@ async def generate_avatar(request: AvatarRequest):
         if request.prompt:
             base_prompt = request.prompt
         else:
-            base_prompt = f"A {request.style} style character named {request.name}"
-        
-        # Add persona-based modifiers
-        persona_modifiers = {
-            "friendly": "smiling, warm expression, kind eyes, gentle face",
-            "playful": "cheerful, mischievous smile, bright eyes, fun expression",
-            "caring": "gentle expression, soft eyes, nurturing appearance, peaceful",
-            "energetic": "excited expression, bright eyes, dynamic pose, enthusiastic"
-        }
-        
-        persona_desc = persona_modifiers.get(request.persona.lower(), "friendly expression")
+            # Combine personality and appearance descriptions
+            base_prompt = f"A character named {request.name}. Personality: {request.personality_description}. Appearance: {request.appearance_description}"
         
         # Generate main avatar image
-        main_prompt = f"{base_prompt}, {persona_desc}, full body, detailed, high quality, anime style, beautiful"
+        main_prompt = f"{base_prompt}, full body, detailed, high quality, anime style, beautiful, expressive face"
         
         try:
             # Generate main image
@@ -170,12 +161,12 @@ async def generate_avatar(request: AvatarRequest):
         # Generate expression variations
         expressions = []
         expression_prompts = [
-            f"{base_prompt}, {persona_desc}, happy expression, smiling, cheerful",
-            f"{base_prompt}, {persona_desc}, sad expression, teary eyes, melancholy",
-            f"{base_prompt}, {persona_desc}, angry expression, frowning, upset",
-            f"{base_prompt}, {persona_desc}, surprised expression, wide eyes, shocked",
-            f"{base_prompt}, {persona_desc}, sleepy expression, tired eyes, yawning",
-            f"{base_prompt}, {persona_desc}, excited expression, sparkling eyes, enthusiastic"
+            f"{base_prompt}, happy expression, smiling, cheerful",
+            f"{base_prompt}, sad expression, teary eyes, melancholy",
+            f"{base_prompt}, angry expression, frowning, upset",
+            f"{base_prompt}, surprised expression, wide eyes, shocked",
+            f"{base_prompt}, sleepy expression, tired eyes, yawning",
+            f"{base_prompt}, excited expression, sparkling eyes, enthusiastic"
         ]
         
         for i, expr_prompt in enumerate(expression_prompts):

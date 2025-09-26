@@ -158,7 +158,7 @@ async def chat_with_character(request: ChatRequest):
         if model is None:
             raise HTTPException(status_code=503, detail="AI model not loaded")
 
-        persona_name = infer_persona(request.character.personality)
+        persona_name = infer_persona(request.character.personality_description)
         tone = analyze_tone(request.message)
         mood_delta = mood_delta_for_tone(tone)
         expression = expression_for_tone(tone)
@@ -195,7 +195,7 @@ async def chat_with_character(request: ChatRequest):
         fallback_reply = compose_reply(
             request.character.name,
             tone,
-            infer_persona(request.character.personality),
+            infer_persona(request.character.personality_description),
             request.message,
             request.language,
         )

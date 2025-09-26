@@ -101,36 +101,28 @@ def expression_for_tone(tone: str) -> str:
     return TONE_TO_EXPRESSION.get(tone, "neutral")
 
 
-def infer_persona(personality: Dict[str, float]) -> str:
-    if not personality:
+def infer_persona(personality_description: str) -> str:
+    """Infer persona from personality description text"""
+    if not personality_description:
         return "friendly"
-
-    openness = personality.get("openness", 0.0)
-    agreeableness = personality.get("agreeableness", 0.0)
-    neuroticism = personality.get("neuroticism", 0.0)
-    extraversion = personality.get("extraversion", 0.0)
-    conscientiousness = personality.get("conscientiousness", 0.0)
-
-    trait_map = {
-        "playful": openness,
-        "caring": agreeableness,
-        "calm": max(0.0, 1.0 - neuroticism),
-        "energetic": extraversion,
-        "organized": conscientiousness,
-    }
-
-    dominant_trait = max(trait_map, key=trait_map.get)
-
-    if trait_map[dominant_trait] < 0.4:
-        return "friendly"
-    if dominant_trait == "playful":
-        return "playful"
-    if dominant_trait == "caring":
-        return "caring"
-    if dominant_trait == "energetic":
+    
+    # Simple keyword-based persona inference
+    desc_lower = personality_description.lower()
+    
+    if any(word in desc_lower for word in ["yaratıcı", "sanatçı", "hayal gücü", "creative", "artistic"]):
+        return "creative"
+    elif any(word in desc_lower for word in ["enerjik", "hareketli", "dinamik", "energetic", "active"]):
         return "energetic"
-    if dominant_trait == "organized":
-        return "thoughtful"
+    elif any(word in desc_lower for word in ["yardımsever", "şefkatli", "caring", "helpful", "kind"]):
+        return "caring"
+    elif any(word in desc_lower for word in ["güvenilir", "sorumlu", "reliable", "responsible"]):
+        return "reliable"
+    elif any(word in desc_lower for word in ["hassas", "duygusal", "sensitive", "emotional"]):
+        return "sensitive"
+    elif any(word in desc_lower for word in ["neşeli", "oyunbaz", "playful", "cheerful", "fun"]):
+        return "playful"
+    
+    # Default fallback
     return "friendly"
 
 

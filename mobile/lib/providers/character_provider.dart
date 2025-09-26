@@ -70,7 +70,8 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
       final avatarJobRes = await api.createAiJob(type: 'avatar', payload: {
         'character_id': character.id,
         'name': character.name,
-        'appearance': character.appearance,
+        'personality_description': character.personalityDescription,
+        'appearance_description': character.appearanceDescription,
       });
       final avatarJob = Map<String, dynamic>.from(avatarJobRes.data as Map);
       final avatarJobId = (avatarJob['id'] ?? '').toString();
@@ -78,7 +79,9 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
       // Create sprite job
       final spriteJobRes = await api.createAiJob(type: 'sprite', payload: {
         'character_id': character.id,
-        'appearance': character.appearance,
+        'name': character.name,
+        'personality_description': character.personalityDescription,
+        'appearance_description': character.appearanceDescription,
       });
       final spriteJob = Map<String, dynamic>.from(spriteJobRes.data as Map);
       final spriteJobId = (spriteJob['id'] ?? '').toString();
@@ -149,8 +152,8 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
   Future<bool> updateCharacter(
     int id, {
     String? name,
-    String? persona,
-    String? style,
+    String? personalityDescription,
+    String? appearanceDescription,
   }) async {
     try {
       // This would call the update endpoint in a real app
@@ -160,8 +163,8 @@ class CharacterNotifier extends StateNotifier<CharacterState> {
         final character = state.characters[characterIndex];
         final updatedCharacter = character.copyWith(
           name: name ?? character.name,
-          persona: persona ?? character.persona,
-          style: style ?? character.style,
+          personalityDescription: personalityDescription ?? character.personalityDescription,
+          appearanceDescription: appearanceDescription ?? character.appearanceDescription,
         );
 
         final updatedCharacters = List<Character>.from(state.characters);

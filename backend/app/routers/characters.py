@@ -33,8 +33,8 @@ def _to_character_response(char: Character) -> CharacterResponse:
     return CharacterResponse(
         id=char.id,
         name=char.name,
-        appearance=char.appearance,
-        personality=char.personality,
+        personality_description=char.personality_description,
+        appearance_description=char.appearance_description,
         stats=char.stats,
         money=char.money,
         mood=MoodModel(valence=char.mood_valence, arousal=char.mood_arousal),
@@ -62,8 +62,8 @@ async def create_character(
     char = Character(
         user_id=user.id,
         name=req.name,
-        appearance=req.appearance.model_dump(by_alias=True),
-        personality=req.personality.model_dump(),
+        personality_description=req.personality_description,
+        appearance_description=req.appearance_description,
         stats=req.stats.model_dump(),
         money=req.money,
         mood_valence=mood_valence,
@@ -114,10 +114,10 @@ async def update_character(
     # Update only provided fields
     if req.name is not None:
         char.name = req.name
-    if req.appearance is not None:
-        char.appearance = req.appearance.model_dump(by_alias=True)
-    if req.personality is not None:
-        char.personality = req.personality.model_dump()
+    if req.personality_description is not None:
+        char.personality_description = req.personality_description
+    if req.appearance_description is not None:
+        char.appearance_description = req.appearance_description
     if req.stats is not None:
         char.stats = req.stats.model_dump()
     if req.money is not None:

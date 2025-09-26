@@ -12,6 +12,8 @@ alembic==1.14.1  # Database migrations
 python-jose[cryptography]==3.3.0  # JWT token operations
 passlib[bcrypt]==1.7.4  # Password hashing
 bcrypt==4.2.1
+pyotp==2.9.0  # Two-factor authentication
+qrcode[pil]==7.4.2  # QR code generation
 
 # Environment & Configuration
 python-dotenv==1.0.1

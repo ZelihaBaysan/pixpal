@@ -91,18 +91,23 @@ pixpal/
 **Ne yapar:**
 - Kullanıcı kayıt ve giriş
 - JWT token yönetimi
-- Email doğrulama
+- Email doğrulama sistemi
+- 2FA (Two-Factor Authentication) desteği
+- Şifre sıfırlama sistemi
+- Backup kodları
 
 **Geliştirilmesi gerekenler:**
-- Email doğrulama sistemi (şu anda eksik)
-- Şifre sıfırlama
-- 2FA desteği
 - Sosyal medya girişi
+- Biyometrik giriş
+- Refresh token sistemi
+- Token blacklist
 
 #### Character Router (`characters.py`)
 **Ne yapar:**
 - Karakter oluşturma, listeleme, güncelleme
 - Karakter silme
+- Metin tabanlı karakter oluşturma (kişilik + dış görünüş)
+- AI entegrasyonu ile karakter üretimi
 
 **Geliştirilmesi gerekenler:**
 - Karakter paylaşma sistemi
@@ -172,6 +177,32 @@ pixpal/
 
 ### Servisler (`app/services/`)
 
+#### Email Service (`email_service.py`)
+**Ne yapar:**
+- SMTP ile email gönderimi
+- Email doğrulama token'ları
+- Şifre sıfırlama email'leri
+- HTML/TXT email şablonları
+
+**Geliştirilmesi gerekenler:**
+- Email template sistemi
+- Email analytics
+- A/B testing
+- Email queue sistemi
+
+#### Two-Factor Service (`two_factor_service.py`)
+**Ne yapar:**
+- TOTP (Google Authenticator) desteği
+- QR kod üretimi
+- Backup kodları
+- 2FA doğrulama
+
+**Geliştirilmesi gerekenler:**
+- SMS 2FA desteği
+- Hardware token desteği
+- 2FA analytics
+- Güvenlik raporları
+
 #### AI Client (`ai/ai_client.py`)
 **Ne yapar:**
 - AI servisleri ile iletişim
@@ -217,11 +248,13 @@ pixpal/
 - JWT token işlemleri
 - Şifre hash'leme
 - Kullanıcı doğrulama
+- Token validation
 
 **Geliştirilmesi gerekenler:**
 - Refresh token sistemi
 - Token blacklist
 - Güvenlik iyileştirmeleri
+- Session management
 
 #### Rate Limiting (`rate_limit.py`)
 **Ne yapar:**
@@ -264,6 +297,7 @@ pixpal/
 - Karakter veri yapısı
 - JSON serialization
 - Karakter özellikleri
+- Metin tabanlı kişilik ve dış görünüş
 
 **Geliştirilmesi gerekenler:**
 - Daha fazla karakter özelliği
@@ -338,6 +372,9 @@ pixpal/
 - Kimlik doğrulama durumu
 - Giriş/çıkış işlemleri
 - Token yönetimi
+- Email doğrulama durumu
+- 2FA durumu
+- Şifre sıfırlama
 
 **Geliştirilmesi gerekenler:**
 - Biyometrik giriş
@@ -400,12 +437,14 @@ pixpal/
 - Kullanıcı girişi
 - Form validasyonu
 - Hata yönetimi
+- 2FA kodu girişi
 
 **Geliştirilmesi gerekenler:**
 - Biyometrik giriş
 - Sosyal medya girişi
 - Şifre sıfırlama
 - "Beni hatırla" özelliği
+- 2FA kurulum ekranı
 
 #### Register Screen (`register_screen.dart`)
 **Ne yapar:**
@@ -414,10 +453,10 @@ pixpal/
 - Form validasyonu
 
 **Geliştirilmesi gerekenler:**
-- Email doğrulama sistemi (şu anda eksik)
 - Sosyal medya kaydı
 - Kullanım şartları
 - Gizlilik politikası
+- Email doğrulama ekranı
 
 #### Home Screen (`home_screen.dart`)
 **Ne yapar:**
@@ -434,7 +473,8 @@ pixpal/
 #### Character Create Screen (`character_create_screen.dart`)
 **Ne yapar:**
 - Karakter oluşturma
-- Form doldurma
+- Metin tabanlı kişilik girişi
+- Metin tabanlı dış görünüş girişi
 - AI iş başlatma
 
 **Geliştirilmesi gerekenler:**
@@ -708,12 +748,15 @@ pixpal/
 - Flutter 3.0+
 - PostgreSQL
 - MinIO
+- SMTP Server (Email gönderimi için)
+- Redis (Cache ve queue için)
 
 ### Kurulum
 1. Repository'yi klonlayın
-2. `docker-compose up -d` ile servisleri başlatın
-3. `cd mobile && flutter pub get` ile bağımlılıkları yükleyin
-4. `flutter run` ile uygulamayı başlatın
+2. `backend/env.example` dosyasını `.env` olarak kopyalayın ve SMTP ayarlarını yapın
+3. `docker-compose up -d` ile servisleri başlatın
+4. `cd mobile && flutter pub get` ile bağımlılıkları yükleyin
+5. `flutter run` ile uygulamayı başlatın
 
 ### Geliştirme
 - Backend: `backend/` klasöründe FastAPI ile geliştirin
@@ -723,14 +766,14 @@ pixpal/
 ## 🔧 Önemli Notlar
 
 ### Eksik Özellikler
-1. **Email doğrulama sistemi** - Backend'de implement edilmeli
-2. **Gerçek zamanlı sohbet** - WebSocket entegrasyonu
-3. **Ödeme sistemi** - Store için gerekli
-4. **Push notification** - Mobil uygulama için
-5. **Offline mod** - Mobil uygulama için
-6. **Monitoring** - Production için gerekli
-7. **Backup sistemi** - Veri güvenliği için
-8. **Load balancing** - Ölçeklenebilirlik için
+1. **Gerçek zamanlı sohbet** - WebSocket entegrasyonu
+2. **Ödeme sistemi** - Store için gerekli
+3. **Push notification** - Mobil uygulama için
+4. **Offline mod** - Mobil uygulama için
+5. **Monitoring** - Production için gerekli
+6. **Backup sistemi** - Veri güvenliği için
+7. **Load balancing** - Ölçeklenebilirlik için
+8. **Sosyal medya girişi** - OAuth entegrasyonu
 
 ### Güvenlik
 - JWT token güvenliği
@@ -738,6 +781,11 @@ pixpal/
 - Input validation
 - SQL injection koruması
 - XSS koruması
+- Email doğrulama sistemi
+- 2FA (Two-Factor Authentication)
+- Şifre sıfırlama sistemi
+- Backup kodları
+- Güvenli token üretimi
 
 ### Performans
 - Database indexing
@@ -752,5 +800,34 @@ pixpal/
 - Database sharding
 - CDN integration
 - Auto-scaling
+
+## ✅ Tamamlanan Özellikler
+
+### Authentication & Security
+- ✅ Email doğrulama sistemi
+- ✅ 2FA (Two-Factor Authentication) 
+- ✅ Şifre sıfırlama sistemi
+- ✅ Backup kodları
+- ✅ Güvenli token üretimi
+- ✅ JWT token yönetimi
+
+### Character System
+- ✅ Metin tabanlı karakter oluşturma
+- ✅ Kişilik ve dış görünüş tanımlama
+- ✅ AI entegrasyonu ile karakter üretimi
+- ✅ Avatar ve pixel art oluşturma
+
+### Backend Services
+- ✅ Email servisi (SMTP)
+- ✅ 2FA servisi (TOTP)
+- ✅ AI servisleri entegrasyonu
+- ✅ Veritabanı modelleri
+- ✅ API endpoint'leri
+
+### Mobile App
+- ✅ Auth provider güncellemeleri
+- ✅ API client güncellemeleri
+- ✅ Karakter oluşturma ekranı
+- ✅ 2FA ve email doğrulama desteği
 
 Bu README dosyası, projenin tüm bileşenlerini ve geliştirilmesi gereken alanları kapsamlı bir şekilde açıklamaktadır. Her dosya ve klasör için ne yapıldığı ve neyin geliştirilmesi gerektiği belirtilmiştir.

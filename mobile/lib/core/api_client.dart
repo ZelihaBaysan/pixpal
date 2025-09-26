@@ -79,8 +79,43 @@ class ApiClient {
     return dio.post('/auth/register', data: {'email': email, 'password': password});
   }
 
-  Future<Response<dynamic>> login({required String email, required String password}) {
-    return dio.post('/auth/login', data: {'email': email, 'password': password});
+  Future<Response<dynamic>> login({required String email, required String password, String? twoFactorCode}) {
+    final data = {'email': email, 'password': password};
+    if (twoFactorCode != null) {
+      data['two_factor_code'] = twoFactorCode;
+    }
+    return dio.post('/auth/login', data: data);
+  }
+
+  // Email verification
+  Future<Response<dynamic>> verifyEmail({required String token}) {
+    return dio.post('/auth/verify-email', data: {'token': token});
+  }
+
+  Future<Response<dynamic>> resendVerification({required String email}) {
+    return dio.post('/auth/resend-verification', data: {'email': email});
+  }
+
+  // Password reset
+  Future<Response<dynamic>> requestPasswordReset({required String email}) {
+    return dio.post('/auth/request-password-reset', data: {'email': email});
+  }
+
+  Future<Response<dynamic>> resetPassword({required String token, required String newPassword}) {
+    return dio.post('/auth/reset-password', data: {'token': token, 'new_password': newPassword});
+  }
+
+  // Two-factor authentication
+  Future<Response<dynamic>> setup2FA({required String password}) {
+    return dio.post('/auth/setup-2fa', data: {'password': password});
+  }
+
+  Future<Response<dynamic>> verify2FA({required String code}) {
+    return dio.post('/auth/verify-2fa', data: {'code': code});
+  }
+
+  Future<Response<dynamic>> disable2FA({required String password, required String code}) {
+    return dio.post('/auth/disable-2fa', data: {'password': password, 'code': code});
   }
 
   // Characters

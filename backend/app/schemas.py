@@ -31,11 +31,51 @@ class RegisterRequest(BaseModel):
 class LoginRequest(BaseModel):
     email: EmailStr
     password: str
+    two_factor_code: Optional[str] = Field(None, min_length=6, max_length=6)
 
 
 class AuthResponse(BaseModel):
-    access_token: str
+    access_token: Optional[str] = None
     token_type: str = "bearer"
+    requires_email_verification: bool = False
+    requires_two_factor: bool = False
+    message: Optional[str] = None
+
+
+class EmailVerificationRequest(BaseModel):
+    token: str
+
+
+class ResendVerificationRequest(BaseModel):
+    email: EmailStr
+
+
+class TwoFactorSetupRequest(BaseModel):
+    password: str
+
+
+class TwoFactorSetupResponse(BaseModel):
+    qr_code_url: str
+    secret: str
+    backup_codes: List[str]
+
+
+class TwoFactorVerifyRequest(BaseModel):
+    code: str = Field(min_length=6, max_length=6)
+
+
+class TwoFactorDisableRequest(BaseModel):
+    password: str
+    code: str = Field(min_length=6, max_length=6)
+
+
+class PasswordResetRequest(BaseModel):
+    email: EmailStr
+
+
+class PasswordResetConfirmRequest(BaseModel):
+    token: str
+    new_password: str = Field(min_length=6, max_length=100)
 
 
 # Character Schemas
@@ -63,8 +103,8 @@ class StatsModel(BaseModel):
 
 class CharacterCreate(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    appearance: AppearanceModel
-    personality: PersonalityModel
+    personality_description: str = Field(min_length=10, max_length=500, description="Free text description of character personality")
+    appearance_description: str = Field(min_length=10, max_length=500, description="Free text description of character appearance")
     stats: StatsModel = Field(default_factory=lambda: StatsModel(hunger=60, sleep=60, cleanliness=60))
     money: int = Field(default=100, ge=0)
     mood: MoodModel = Field(default_factory=lambda: MoodModel(valence=0.0, arousal=0.4))
@@ -72,8 +112,8 @@ class CharacterCreate(BaseModel):
 
 class CharacterUpdate(BaseModel):
     name: Optional[str] = Field(None, min_length=1, max_length=100)
-    appearance: Optional[AppearanceModel] = None
-    personality: Optional[PersonalityModel] = None
+    personality_description: Optional[str] = Field(None, min_length=10, max_length=500)
+    appearance_description: Optional[str] = Field(None, min_length=10, max_length=500)
     stats: Optional[StatsModel] = None
     money: Optional[int] = Field(default=None, ge=0)
     mood: Optional[MoodModel] = None
@@ -91,8 +131,8 @@ class ExpressionResponse(BaseModel):
 class CharacterResponse(BaseModel):
     id: int
     name: str
-    appearance: Dict[str, Any]
-    personality: Dict[str, Any]
+    personality_description: str
+    appearance_description: str
     stats: Dict[str, Any]
     money: int
     mood: MoodModel

@@ -18,6 +18,20 @@ class Settings(BaseSettings):
     jwt_algorithm: str = Field(default="HS256", alias="JWT_ALGORITHM")
     jwt_expire_hours: int = Field(default=12, alias="JWT_EXPIRE_HOURS")
 
+    # Email Settings
+    smtp_host: str = Field(default="smtp.gmail.com", alias="SMTP_HOST")
+    smtp_port: int = Field(default=587, alias="SMTP_PORT")
+    smtp_username: str = Field(default="", alias="SMTP_USERNAME")
+    smtp_password: str = Field(default="", alias="SMTP_PASSWORD")
+    smtp_use_tls: bool = Field(default=True, alias="SMTP_USE_TLS")
+    from_email: str = Field(default="noreply@pixpal.com", alias="FROM_EMAIL")
+    from_name: str = Field(default="PixPal", alias="FROM_NAME")
+
+    # Security Settings
+    email_verification_expire_hours: int = Field(default=24, alias="EMAIL_VERIFICATION_EXPIRE_HOURS")
+    password_reset_expire_hours: int = Field(default=1, alias="PASSWORD_RESET_EXPIRE_HOURS")
+    two_factor_issuer: str = Field(default="PixPal", alias="TWO_FACTOR_ISSUER")
+
     # AI Service URLs
     chatbot_url: str = Field(default="http://localhost:8001", alias="CHATBOT_URL")
     avatar_url: str = Field(default="http://localhost:8002", alias="AVATAR_URL")

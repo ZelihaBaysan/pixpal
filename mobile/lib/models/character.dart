@@ -1,8 +1,8 @@
 class Character {
   final int id;
   final String name;
-  final Map<String, dynamic> appearance;
-  final Map<String, dynamic> personality;
+  final String personalityDescription;
+  final String appearanceDescription;
   final Map<String, dynamic> stats;
   final int money;
   final double moodValence;
@@ -11,16 +11,14 @@ class Character {
   final List<String>? expressionUrls;
   final String? spriteSheetUrl;
   final Map<String, dynamic>? spriteMeta;
-  final String? persona;
-  final String? style;
   final DateTime createdAt;
   final DateTime updatedAt;
 
   const Character({
     required this.id,
     required this.name,
-    required this.appearance,
-    required this.personality,
+    required this.personalityDescription,
+    required this.appearanceDescription,
     required this.stats,
     required this.money,
     required this.moodValence,
@@ -31,8 +29,6 @@ class Character {
     this.expressionUrls,
     this.spriteSheetUrl,
     this.spriteMeta,
-    this.persona,
-    this.style,
   });
 
   factory Character.fromJson(Map<String, dynamic> json) {
@@ -40,8 +36,8 @@ class Character {
     return Character(
       id: json['id'] as int,
       name: json['name'] as String,
-      appearance: Map<String, dynamic>.from((json['appearance'] as Map? ) ?? const {}),
-      personality: Map<String, dynamic>.from((json['personality'] as Map? ) ?? const {}),
+      personalityDescription: json['personality_description'] as String,
+      appearanceDescription: json['appearance_description'] as String,
       stats: Map<String, dynamic>.from((json['stats'] as Map? ) ?? const {}),
       money: (json['money'] as num?)?.toInt() ?? 0,
       moodValence: (mood['valence'] as num?)?.toDouble() ?? 0.0,
@@ -50,8 +46,6 @@ class Character {
       expressionUrls: (json['expression_urls'] as List?)?.map((e) => e.toString()).toList(),
       spriteSheetUrl: json['sprite_sheet_url'] as String? ?? json['pixel_sprite_url'] as String?,
       spriteMeta: json['sprite_meta'] as Map<String, dynamic>?,
-      persona: json['persona'] as String?,
-      style: json['style'] as String?,
       createdAt: DateTime.tryParse(json['created_at']?.toString() ?? '') ?? DateTime.now(),
       updatedAt: DateTime.tryParse(json['updated_at']?.toString() ?? '') ?? DateTime.now(),
     );
@@ -60,8 +54,8 @@ class Character {
   Character copyWith({
     int? id,
     String? name,
-    Map<String, dynamic>? appearance,
-    Map<String, dynamic>? personality,
+    String? personalityDescription,
+    String? appearanceDescription,
     Map<String, dynamic>? stats,
     int? money,
     double? moodValence,
@@ -70,16 +64,14 @@ class Character {
     List<String>? expressionUrls,
     String? spriteSheetUrl,
     Map<String, dynamic>? spriteMeta,
-    String? persona,
-    String? style,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) {
     return Character(
       id: id ?? this.id,
       name: name ?? this.name,
-      appearance: appearance ?? this.appearance,
-      personality: personality ?? this.personality,
+      personalityDescription: personalityDescription ?? this.personalityDescription,
+      appearanceDescription: appearanceDescription ?? this.appearanceDescription,
       stats: stats ?? this.stats,
       money: money ?? this.money,
       moodValence: moodValence ?? this.moodValence,
@@ -88,8 +80,6 @@ class Character {
       expressionUrls: expressionUrls ?? this.expressionUrls,
       spriteSheetUrl: spriteSheetUrl ?? this.spriteSheetUrl,
       spriteMeta: spriteMeta ?? this.spriteMeta,
-      persona: persona ?? this.persona,
-      style: style ?? this.style,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );

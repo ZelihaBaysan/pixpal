@@ -75,7 +75,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
 
     return Scaffold(
       body: SafeArea(

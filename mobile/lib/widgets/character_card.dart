@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../models/character.dart';
-import '../theme/pixpal_theme.dart';
 
 class CharacterCard extends StatelessWidget {
   final Character character;
@@ -32,7 +31,7 @@ class CharacterCard extends StatelessWidget {
                 width: 60,
                 height: 60,
                 decoration: BoxDecoration(
-                  color: _getPersonaColor().withOpacity(0.1),
+                  color: _getPersonaColor().withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(30),
                   border: Border.all(
                     color: _getPersonaColor(),
@@ -61,46 +60,26 @@ class CharacterCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _getPersonaColor().withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            (character.persona ?? 'Unknown').toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: _getPersonaColor(),
-                            ),
-                          ),
+                    // Personality Description
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 4,
+                      ),
+                      decoration: BoxDecoration(
+                        color: _getPersonaColor().withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        _getPersonalitySummary(),
+                        style: TextStyle(
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                          color: _getPersonaColor(),
                         ),
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: _getStyleColor().withOpacity(0.1),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Text(
-                            (character.style ?? 'Default').toUpperCase(),
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
-                              color: _getStyleColor(),
-                            ),
-                          ),
-                        ),
-                      ],
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     Text(
@@ -141,37 +120,50 @@ class CharacterCard extends StatelessWidget {
   }
 
   Color _getPersonaColor() {
-    return PixPalTheme.getPersonaColor((character.persona ?? '')); 
-  }
-
-  Color _getStyleColor() {
-    switch ((character.style ?? '').toLowerCase()) {
-      case 'anime':
-        return Colors.purple;
-      case 'realistic':
-        return Colors.brown;
-      case 'cartoon':
-        return Colors.cyan;
-      case 'pixel_art':
-        return Colors.indigo;
-      default:
-        return Colors.grey;
+    // Extract persona from personality description
+    final personality = character.personalityDescription.toLowerCase();
+    if (personality.contains('friendly') || personality.contains('sıcakkanlı')) {
+      return Colors.green;
+    } else if (personality.contains('playful') || personality.contains('neşeli')) {
+      return Colors.orange;
+    } else if (personality.contains('caring') || personality.contains('yardımsever')) {
+      return Colors.pink;
+    } else if (personality.contains('energetic') || personality.contains('enerjik')) {
+      return Colors.red;
+    } else if (personality.contains('creative') || personality.contains('yaratıcı')) {
+      return Colors.purple;
+    } else if (personality.contains('calm') || personality.contains('sakin')) {
+      return Colors.blue;
     }
+    return Colors.grey;
   }
 
   String _getPersonaEmoji() {
-    switch ((character.persona ?? '').toLowerCase()) {
-      case 'friendly':
-        return '😊';
-      case 'playful':
-        return '😄';
-      case 'caring':
-        return '🥰';
-      case 'energetic':
-        return '🤩';
-      default:
-        return '😊';
+    // Extract persona from personality description
+    final personality = character.personalityDescription.toLowerCase();
+    if (personality.contains('friendly') || personality.contains('sıcakkanlı')) {
+      return '😊';
+    } else if (personality.contains('playful') || personality.contains('neşeli')) {
+      return '😄';
+    } else if (personality.contains('caring') || personality.contains('yardımsever')) {
+      return '🥰';
+    } else if (personality.contains('energetic') || personality.contains('enerjik')) {
+      return '🤩';
+    } else if (personality.contains('creative') || personality.contains('yaratıcı')) {
+      return '🎨';
+    } else if (personality.contains('calm') || personality.contains('sakin')) {
+      return '😌';
     }
+    return '😊';
+  }
+
+  String _getPersonalitySummary() {
+    // Get first few words of personality description
+    final words = character.personalityDescription.split(' ');
+    if (words.length <= 3) {
+      return character.personalityDescription;
+    }
+    return '${words.take(3).join(' ')}...';
   }
 
   String _formatDate(DateTime date) {

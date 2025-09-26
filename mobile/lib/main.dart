@@ -10,8 +10,12 @@ import 'screens/home_screen.dart';
 import 'theme/pixpal_theme.dart';
 
 void main() {
-  const config = AppConfig(baseUrl: 'http://10.0.2.2:8000');
-  final dio = Dio(BaseOptions(baseUrl: config.baseUrl));
+  const config = AppConfig.development;
+  final dio = Dio(BaseOptions(
+    baseUrl: config.baseUrl,
+    connectTimeout: Duration(seconds: config.connectTimeout),
+    receiveTimeout: Duration(seconds: config.receiveTimeout),
+  ));
   final apiClient = ApiClient(dio);
   runApp(ProviderScope(overrides: [
     apiClientProvider.overrideWithValue(apiClient),

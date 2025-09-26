@@ -39,7 +39,7 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
   Future<void> feedPet(int foodValue) async {
     if (state.hasValue) {
       final current = state.value!;
-      final newHunger = ((current.bars.hunger + foodValue).clamp(0, 100)) as int;
+      final newHunger = (current.bars.hunger + foodValue).clamp(0, 100);
       final updatedBars = Bars(
         hunger: newHunger,
         sleep: current.bars.sleep,
@@ -156,13 +156,13 @@ class PetNotifier extends StateNotifier<AsyncValue<PetState>> {
       final now = DateTime.now();
 
       final hoursSinceFed = now.difference(_lastFed).inHours;
-      final newHunger = ((current.bars.hunger - (hoursSinceFed * 2)).clamp(0, 100)) as int;
+      final newHunger = (current.bars.hunger - (hoursSinceFed * 2)).clamp(0, 100);
 
       final hoursSinceSlept = now.difference(_lastSlept).inHours;
-      final newSleep = ((current.bars.sleep - (hoursSinceSlept * 1)).clamp(0, 100)) as int;
+      final newSleep = (current.bars.sleep - (hoursSinceSlept * 1)).clamp(0, 100);
 
       final hoursSinceShowered = now.difference(_lastShowered).inHours;
-      final newHygiene = ((current.bars.cleanliness - (hoursSinceShowered * 1)).clamp(0, 100)) as int;
+      final newHygiene = (current.bars.cleanliness - (hoursSinceShowered * 1)).clamp(0, 100);
 
       int moodPenalty = 0;
       if (newHunger < 30) moodPenalty -= 5;

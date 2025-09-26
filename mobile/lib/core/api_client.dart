@@ -28,9 +28,7 @@ class ApiClient {
     dio.interceptors.clear();
     dio.interceptors.add(InterceptorsWrapper(
       onRequest: (options, handler) {
-        // Add timeout to all requests
-        options.connectTimeout = const Duration(seconds: 30);
-        options.receiveTimeout = const Duration(seconds: 30);
+        // Timeouts are already set in BaseOptions
         handler.next(options);
       },
       onError: (e, handler) {
@@ -41,9 +39,11 @@ class ApiClient {
         String? friendlyMessage;
         if (e.type == DioExceptionType.connectionTimeout ||
             e.type == DioExceptionType.receiveTimeout) {
-          friendlyMessage = 'Connection timeout. Please check your internet connection.';
+          friendlyMessage = 'Connection timeout. Please check your internet connection and ensure the backend is running.';
         } else if (e.type == DioExceptionType.connectionError) {
-          friendlyMessage = 'Unable to connect to server. Please try again later.';
+          friendlyMessage = 'Unable to connect to server. Please ensure the backend is running on http://10.0.2.2:8000';
+        } else if (e.type == DioExceptionType.sendTimeout) {
+          friendlyMessage = 'Request timeout. Please check your internet connection.';
         }
 
         if (friendlyMessage != null) {

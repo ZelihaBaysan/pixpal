@@ -83,7 +83,6 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final authState = ref.watch(authProvider);
 
     return Scaffold(
       appBar: AppBar(
@@ -175,13 +174,34 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                         });
                       },
                     ),
+                    helperText: 'Must contain: 8+ chars, uppercase, lowercase, number, special char',
                   ),
                   validator: (value) {
                     if (value == null || value.isEmpty) {
                       return 'Please enter your password';
                     }
-                    if (value.length < 6) {
-                      return 'Password must be at least 6 characters';
+                    if (value.length < 8) {
+                      return 'Password must be at least 8 characters';
+                    }
+                    if (!value.contains(RegExp(r'[A-Z]'))) {
+                      return 'Password must contain at least one uppercase letter';
+                    }
+                    if (!value.contains(RegExp(r'[a-z]'))) {
+                      return 'Password must contain at least one lowercase letter';
+                    }
+                    if (!value.contains(RegExp(r'[0-9]'))) {
+                      return 'Password must contain at least one number';
+                    }
+                    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
+                      return 'Password must contain at least one special character';
+                    }
+                    // Check for common weak passwords
+                    final weakPasswords = [
+                      '12345678', 'password', 'password123', '123456789', 'qwerty123',
+                      'admin123', 'letmein', 'welcome123', 'monkey123', 'dragon123'
+                    ];
+                    if (weakPasswords.contains(value.toLowerCase())) {
+                      return 'Password is too common. Please choose a stronger password';
                     }
                     return null;
                   },
@@ -213,6 +233,22 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
                     }
                     if (value != _passwordController.text) {
                       return 'Passwords do not match';
+                    }
+                    // Apply same password validation as main password field
+                    if (value.length < 8) {
+                      return 'Password must be at least 8 characters';
+                    }
+                    if (!value.contains(RegExp(r'[A-Z]'))) {
+                      return 'Password must contain at least one uppercase letter';
+                    }
+                    if (!value.contains(RegExp(r'[a-z]'))) {
+                      return 'Password must contain at least one lowercase letter';
+                    }
+                    if (!value.contains(RegExp(r'[0-9]'))) {
+                      return 'Password must contain at least one number';
+                    }
+                    if (!value.contains(RegExp(r'[!@#$%^&*(),.?":{}|<>]'))) {
+                      return 'Password must contain at least one special character';
                     }
                     return null;
                   },

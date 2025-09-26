@@ -25,7 +25,40 @@ class BarsModel(BaseModel):
 # Auth Schemas
 class RegisterRequest(BaseModel):
     email: EmailStr
-    password: str = Field(min_length=6, max_length=100)
+    password: str = Field(min_length=8, max_length=100)
+    
+    @field_validator('password')
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError('Password must be at least 8 characters long')
+        
+        # Check for at least one uppercase letter
+        if not any(c.isupper() for c in v):
+            raise ValueError('Password must contain at least one uppercase letter')
+        
+        # Check for at least one lowercase letter
+        if not any(c.islower() for c in v):
+            raise ValueError('Password must contain at least one lowercase letter')
+        
+        # Check for at least one digit
+        if not any(c.isdigit() for c in v):
+            raise ValueError('Password must contain at least one digit')
+        
+        # Check for at least one special character
+        special_chars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
+        if not any(c in special_chars for c in v):
+            raise ValueError('Password must contain at least one special character')
+        
+        # Check for common weak passwords
+        weak_passwords = [
+            '12345678', 'password', 'password123', '123456789', 'qwerty123',
+            'admin123', 'letmein', 'welcome123', 'monkey123', 'dragon123'
+        ]
+        if v.lower() in weak_passwords:
+            raise ValueError('Password is too common. Please choose a stronger password')
+        
+        return v
 
 
 class LoginRequest(BaseModel):
@@ -75,7 +108,40 @@ class PasswordResetRequest(BaseModel):
 
 class PasswordResetConfirmRequest(BaseModel):
     token: str
-    new_password: str = Field(min_length=6, max_length=100)
+    new_password: str = Field(min_length=8, max_length=100)
+    
+    @field_validator('new_password')
+    @classmethod
+    def validate_password(cls, v: str) -> str:
+        if len(v) < 8:
+            raise ValueError('Password must be at least 8 characters long')
+        
+        # Check for at least one uppercase letter
+        if not any(c.isupper() for c in v):
+            raise ValueError('Password must contain at least one uppercase letter')
+        
+        # Check for at least one lowercase letter
+        if not any(c.islower() for c in v):
+            raise ValueError('Password must contain at least one lowercase letter')
+        
+        # Check for at least one digit
+        if not any(c.isdigit() for c in v):
+            raise ValueError('Password must contain at least one digit')
+        
+        # Check for at least one special character
+        special_chars = "!@#$%^&*()_+-=[]{}|;:,.<>?"
+        if not any(c in special_chars for c in v):
+            raise ValueError('Password must contain at least one special character')
+        
+        # Check for common weak passwords
+        weak_passwords = [
+            '12345678', 'password', 'password123', '123456789', 'qwerty123',
+            'admin123', 'letmein', 'welcome123', 'monkey123', 'dragon123'
+        ]
+        if v.lower() in weak_passwords:
+            raise ValueError('Password is too common. Please choose a stronger password')
+        
+        return v
 
 
 # Character Schemas

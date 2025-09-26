@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../providers/auth_provider.dart';
 import '../providers/character_provider.dart';
-import '../models/character.dart';
 import '../widgets/pixpal_logo.dart';
 import 'character_create_screen.dart';
 import 'chat_room_screen.dart';
@@ -15,8 +14,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 }
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
-  int _currentIndex = 0;
-  final List<Widget> _screens = const <Widget>[]; // Placeholder sections
   @override
   Widget build(BuildContext context) {
     final characters = ref.watch(characterProvider).characters;
